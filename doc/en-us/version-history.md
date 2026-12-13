@@ -1,5 +1,17 @@
 # Version history
 
+## 1.11.2 — Auto-sync stability and crash recovery (2026-12-13)
+
+Bump `packages/myapps_data` to v1.2.0 to harden WebDAV automatic synchronization without changing
+the wire layout, `.lock` schema, or existing local formats: adds Nextcloud Chunking NG v2 safe
+replacement uploads on `/remote.php/dav/files/` endpoints, persistent transaction journaling and
+uncertain-write reconciliation under `.sync_base/`, strict `(clientId, token)` lock ownership with
+heartbeat loss abort and server clock-skew compensation, conflict finalization re-merge and
+completeness checks, endpoint-isolated base namespaces, abnormal mass-deletion and corrupt-base
+guardrails, unified mutual exclusion across sync/finalize/force/backup-restore/ZIP-import,
+dirty-generation auto-sync scheduling with a bounded maximum debounce wait, and task-level retry
+backoff.
+
 ## 1.11.1 — Sharper AI insights and a Data Sets card (2026-10-19)
 
 Pin MyApps-AI v0.6.2, whose `stripThinking` removes a model's reasoning blocks before a reply is

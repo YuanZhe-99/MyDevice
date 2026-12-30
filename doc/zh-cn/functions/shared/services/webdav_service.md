@@ -1,6 +1,6 @@
 # lib/shared/services/webdav_service.dart
 
-启用 WebDAV v2 后，`sync` 调用已绑定的工作区，传递重试信息和持久化记录冲突。配置和断开连接跟随活动资料库。
+只有已绑定且未暂停的资料库可以自动同步。设置完成前，保存的账号可用于连接检查和手动设置。若有未完成的上传或冲突，可在原目标手动处理。
 
 `SyncResult` 继承 `AutoSyncResult`。手动与自动同步均向调度器传递重试延迟、错误类别、结果不明的
 写入标记和警告，并保留带类型的冲突信息。
@@ -23,8 +23,8 @@
 | [`testConnection(config)`](#testconnection) | 静态方法 | A | 一次 PROPFIND；207 或 404 意为可达。 |
 | [`sync(config, {autoResolve})`](#sync) | 静态方法 | A | 远程 `.lock` 下完整双向同步。 |
 | [`finalizePendingSync(...)`](#finalizependingsync) | 静态方法 | A | 上传用户的冲突解决。 |
-| [`forceUpload(config)`](#forceupload) | 静态方法 | A | 用本地覆盖远程，无合并。 |
-| [`forceDownload(config)`](#forcedownload) | 静态方法 | A | 用远程覆盖本地，无合并。 |
+| [`forceUpload(config)`](#forceupload) | 静态方法 | A | 兼容方法直接返回失败，不访问网络或文件。 |
+| [`forceDownload(config)`](#forcedownload) | 静态方法 | A | 兼容方法直接返回失败，不访问网络或文件。 |
 
 从包以原名重新导出：`WebDAVConfig`、`WebDAVUploadLock`、`RemoteFile`、`RemoteFileStatus`。
 
@@ -60,8 +60,8 @@
 - **返回：** `Future<bool>` — HTTP 207 或 404 为 true。
 
 ### `sync(config, {autoResolve = false})` <a id="sync"></a>
-- **副作用：** 获取远程 `.lock`，然后按注册表顺序逐模块下载、合并、上传并保存基础；然后同步引用设备图像；更新 `progress`。
-- **备注：** 逐文件失败被收集，剩余模块仍同步。`autoResolve` 在每个生产调用点为 false。
+
+`ReplicaWorkspace.synchronize` 核对目标，保留待发变更和冲突。只有存在未完成的操作时，才允许手动恢复文件同步。
 
 ### `finalizePendingSync(config, pending, resolutions)` <a id="finalizependingsync"></a>
 - **输入：** 跨每个模块、记录 ID 到所选记录的单个扁平 `Map<String, dynamic>`。
@@ -69,10 +69,12 @@
 - **备注：** 每个模块的 `buildResolved` 按运行时类型挑出它识别的记录，这正是单个扁平映射服务不同记录类型模块的方式。上传前重新下载远程文件，像这里一直做的那样。
 
 ### `forceUpload(config)` <a id="forceupload"></a>
-- **副作用：** 覆盖远程数据并在 `.lock` 下上传缺失引用图像。
+
+兼容方法直接返回失败，不访问网络或文件。
 
 ### `forceDownload(config)` <a id="forcedownload"></a>
-- **副作用：** 替换本地数据文件和基础快照；下载缺失图像。无锁、仅语法验证。
+
+兼容方法直接返回失败，不访问网络或文件。
 
 ## 引擎文档在哪里
 

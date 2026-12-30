@@ -1,27 +1,6 @@
 # lib/shared/views/webdav_config_page.dart
 
-`build` supplies `ReplicaSetupLabels` for verification, publication, local installation and recovery at the failed step.
-
-With WebDAV v2 enabled, `MyAppsReplicaPanel` checks server conditions, previews initialization or joining and presents persistent conflict decisions. File force actions disappear after activation.
-
-`build` passes localized `ReplicaErrorLabels` for the setup step, including temporary locks, invalid paths, quota, connection and server failures. Only the method and status appear alongside the recovery advice.
-
-MyApps-DATA renders connection fields and save/test, manual/force sync, automatic
-sync and disconnect controls. Controllers, validation, confirmations, conflict
-resolution and operation callbacks stay here. No credential or wire format changes.
-
-`WebDAVConfigPage` is the WebDAV sync settings page: it edits/saves a `WebDAVConfig`, tests the
-connection, and drives every foreground sync action (manual sync, force upload, force download,
-conflict resolution) through [`WebDAVService`](../services/webdav_service.md), reporting outcomes
-via [`AutoSyncService`](../services/auto_sync_service.md) and holding
-[`SyncWakeLock`](../services/sync_wake_lock.md) while a transfer is in flight. This is the page
-described end-to-end in [WebDAV Sync](../../../sync.md) (the 9-step flow, manual-vs-auto-sync
-semantics, wake lock, and force upload/download) and walked through concretely in
-[Sync Walkthrough](../../../examples/sync-walkthrough.md). The nested `_ConflictDialog` is the UI
-half of [Three-Way Merge](../../../algorithms/three-way-merge.md)'s conflict output — one dialog
-per `RecordConflict`, shown in sequence by `_resolveConflicts`.
-
-The declaration table covers 22 entries. In narrow panes the preset label can wrap and the connection actions stack vertically.
+`MyAppsReplicaPanel` handles server checking, source choice, confirmation, conflict review and approval after restore. `ReplicaSetupLabels` and `ReplicaErrorLabels` localize stages and private error messages. Only a bound, unpaused workspace can run automatic sync. Before setup, a saved account permits connection checks and reviewed setup. An unfinished upload or conflict can be recovered manually at its original destination.
 
 ## Declarations
 
@@ -37,15 +16,12 @@ The declaration table covers 22 entries. In narrow panes the preset label can wr
 | [`_saveConfig`](#_saveconfig) | method (`_WebDAVConfigPageState`) | A | Persist the current form as the WebDAV config and trigger an immediate sync if fully configured. |
 | [`_testConnection`](#_testconnection) | method (`_WebDAVConfigPageState`) | A | Test connectivity to the configured WebDAV server. |
 | [`_syncNow`](#_syncnow) | method (`_WebDAVConfigPageState`) | A | Run a manual foreground sync and route the result to conflict resolution or a plain result dialog. |
-| [`_showSyncResult`](#_showsyncresult) | method (`_WebDAVConfigPageState`) | A | Present a non-conflict sync/force result: failure dialog, warnings dialog, or success snackbar. |
-| [`_forceUpload`](#_forceupload) | method (`_WebDAVConfigPageState`) | A | Confirm and run a destructive force upload (local overwrites remote). |
-| [`_forceDownload`](#_forcedownload) | method (`_WebDAVConfigPageState`) | A | Confirm and run a destructive force download (remote overwrites local). |
-| `_confirmForceAction` | method (widget helper) | B | Show a Cancel/Confirm dialog for a destructive force action. |
+| [`_showSyncResult`](#_showsyncresult) | method (`_WebDAVConfigPageState`) | A | Present a non-conflict sync result: failure dialog, warnings dialog, or success snackbar. |
 | `_progressText` | method (`_WebDAVConfigPageState`) | B | Map a `SyncProgress` phase to a localized status line. |
 | [`_resolveConflicts`](#_resolveconflicts) | method (`_WebDAVConfigPageState`) | A | Show one dialog per pending conflict, then upload the resolved data. |
 | [`_disconnect`](#_disconnect) | method (`_WebDAVConfigPageState`) | A | Delete the saved WebDAV config and clear the form. |
 | `_fillNextcloud` | method (`_WebDAVConfigPageState`) | B | Fill the form with Nextcloud WebDAV URL/path presets. |
-| `build` | method (widget) | B | Render the config form, sync-status card, progress bar, and sync/force/disconnect actions, in a column capped at `formMaxWidth` and centred. |
+| `build` | method (widget) | B | Render the config form, sync-status card, progress bar, and sync/disconnect actions, in a column capped at `formMaxWidth` and centred. |
 | `_ConflictDialog` (constructor) | constructor | B | Store the conflict to display. |
 | [`_modifiedAtOf`](#_modifiedatof) | method (`_ConflictDialog`, static) | A | Extract a display-ready `modifiedAt` timestamp from a dynamic conflict record, if it has one. |
 | `build` (`_ConflictDialog`) | method (widget) | B | Render the conflict dialog: record name, both sides' timestamp/ID, Keep Local/Keep Remote actions. |
@@ -128,102 +104,12 @@ The declaration table covers 22 entries. In narrow panes the preset label can wr
   changes before saving them.
 
 ### `Future<void> _syncNow()` <a id="_syncnow"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 159)
-- **Purpose:** Run a manual, foreground three-way sync and route the outcome to conflict
-  resolution or a plain result dialog/snackbar.
-- **Inputs:** None.
-- **Returns:** `Future<void>`.
-- **Side effects:** Sets `_syncing`; acquires/releases `SyncWakeLock`; calls
-  `WebDAVService.sync(_currentConfig)` (the full 9-step flow); records the result and notifies
-  local-data-changed listeners via `AutoSyncService`; may show dialogs/snackbars via
-  [`_resolveConflicts`](#_resolveconflicts) or [`_showSyncResult`](#_showsyncresult).
-- **Algorithm:**
-  1. Sets `_syncing = true` and acquires `SyncWakeLock` (foreground manual sync holds the wake
-     lock for the whole operation, per
-     [WebDAV Sync](../../../sync.md#wake-lock)).
-  2. Awaits `WebDAVService.sync(_currentConfig)` inside a `try`/`finally` that always releases the
-     wake lock and clears `_syncing` if still mounted.
-  3. Returns early if unmounted after the sync completes.
-  4. Calls `AutoSyncService.instance.recordSyncResult(result)` then
-     `notifyLocalDataChangedIfNeeded()` so other open pages pick up any merged data.
-  5. If `result.hasConflicts`, delegates to [`_resolveConflicts(result)`](#_resolveconflicts) and
-     returns; otherwise delegates to [`_showSyncResult(result)`](#_showsyncresult).
-- **Usage:** `onPressed: _syncing ? null : _syncNow` on the "Sync Now" button in `build`
-  (`lib/shared/views/webdav_config_page.dart`, line 632) — disabled while a sync is already
-  running. Uses `autoResolve: false` implicitly, since `WebDAVService.sync` called from this manual
-  path always surfaces conflicts rather than auto-resolving them (see
-  [WebDAV Sync](../../../sync.md#manual-vs-auto-sync)).
-- **Notes:** The wake lock and `_syncing` flag are both released/cleared in `finally`, so an
-  exception from `WebDAVService.sync` cannot leave the page stuck in a "syncing" state or leak the
-  wake lock.
+
+After privacy approval, synchronize the bound library under a wake lock. Pending operations from the file engine require the separate manual recovery action. Refresh state after recovery and leave conflicts for explicit review.
 
 ### `Future<void> _showSyncResult(SyncResult result)` <a id="_showsyncresult"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 186)
-- **Purpose:** Present a completed (non-conflict) sync or force-upload/download result: a failure
-  dialog with the error text, a success-with-warnings dialog listing each warning, or a plain
-  success snackbar.
-- **Inputs:** `result` — a `SyncResult` with no pending conflicts.
-- **Returns:** `Future<void>`.
-- **Side effects:** Shows a dialog (failure or warnings case) or a `SnackBar` (plain success case).
-- **Algorithm:**
-  1. Returns immediately if unmounted.
-  2. If `!result.success`, shows an `AlertDialog` with `result.error` in a `SelectableText` and
-     returns.
-  3. Else if `result.warnings.isNotEmpty` (e.g. per-image sync failures — see
-     [WebDAV Sync](../../../sync.md#image-sync)), shows an `AlertDialog` listing every warning
-     string and returns.
-  4. Otherwise shows a plain `settingsWebDAVSyncSuccess` snackbar.
-- **Usage:** Called from [`_syncNow`](#_syncnow) when there are no conflicts, and from
-  [`_forceUpload`](#_forceupload)/[`_forceDownload`](#_forcedownload) after their transfer
-  completes.
-- **Notes:** The three branches are mutually exclusive and checked in this order — a failed result
-  never falls through to the warnings branch.
 
-### `Future<void> _forceUpload()` <a id="_forceupload"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 256)
-- **Purpose:** After explicit destructive-action confirmation, overwrite the remote data files and
-  images with the local copies, without merging.
-- **Inputs:** None.
-- **Returns:** `Future<void>`.
-- **Side effects:** Shows a confirmation dialog; sets `_syncing`; acquires/releases
-  `SyncWakeLock`; calls `WebDAVService.forceUpload(_currentConfig)` (overwrites remote files);
-  records the result; shows the outcome via `_showSyncResult`.
-- **Algorithm:**
-  1. Shows the shared `_confirmForceAction` dialog with force-upload copy; returns if not confirmed
-     or unmounted.
-  2. Sets `_syncing = true`, acquires `SyncWakeLock`.
-  3. Awaits `WebDAVService.forceUpload(_currentConfig)` in a `try`/`finally` that releases the wake
-     lock and clears `_syncing`.
-  4. Records the result and notifies local-data-changed listeners, then calls
-     [`_showSyncResult(result)`](#_showsyncresult).
-- **Usage:** `onPressed: _syncing ? null : _forceUpload` on the "Force Upload" button in `build`
-  (`lib/shared/views/webdav_config_page.dart`, line 651).
-- **Notes:** The wake lock is only acquired *after* the user confirms, not while the confirmation
-  dialog itself is showing — see [WebDAV Sync](../../../sync.md#wake-lock). `forceUpload` performs
-  no merge or conflict check at all (see
-  [WebDAV Sync](../../../sync.md#force-upload--force-download)), so this button is only offered
-  behind the destructive-action confirmation.
-
-### `Future<void> _forceDownload()` <a id="_forcedownload"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 287)
-- **Purpose:** After explicit destructive-action confirmation, overwrite the local data files and
-  images with the remote copies, without merging.
-- **Inputs:** None.
-- **Returns:** `Future<void>`.
-- **Side effects:** Shows a confirmation dialog; sets `_syncing`; acquires/releases
-  `SyncWakeLock`; calls `WebDAVService.forceDownload(_currentConfig)` (overwrites local files);
-  records the result; shows the outcome via `_showSyncResult`.
-- **Algorithm:** Identical shape to [`_forceUpload`](#_forceupload), substituting
-  `WebDAVService.forceDownload(_currentConfig)` and the force-download confirmation copy.
-- **Usage:** `onPressed: _syncing ? null : _forceDownload` on the "Force Download" button in
-  `build` (`lib/shared/views/webdav_config_page.dart`, line 659).
-- **Notes:** `forceDownload` is download-only and takes no remote lock (see
-  [WebDAV Sync](../../../sync.md#force-upload--force-download)) — unlike
-  [`_forceUpload`](#_forceupload), the remote is never written by this path.
+Show the result, including any image warnings. Conflicts are reviewed separately.
 
 ### `Future<void> _resolveConflicts(SyncResult result)` <a id="_resolveconflicts"></a>
 - **Kind:** method of `_WebDAVConfigPageState`

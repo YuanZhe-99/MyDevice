@@ -2,7 +2,7 @@
 
 After [v2 activation](sync.md), `.replica-v2/active/` holds `replica.sqlite`, writer identity, sync configuration and verified media. `view/` is a rebuildable display cache. Original module files stop updating. Registry-based ZIP and backup exports exclude the database, identity, credentials and pending queue.
 
-`incrementalBackupEnabled` in `storage_config.json` defaults to false. It controls the format of future local backups. Independent `backups/timeline-v3/` manifests, segments and images stay on this device.
+All captures use `backups/timeline-v3/`. The manifest, compressed segments and image objects stay on the device. Saving backup preferences removes the obsolete `incrementalBackupEnabled` key.
 
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 
@@ -324,7 +324,7 @@ is the sole model with no `modifiedAt` at all, by design (see above).
 | Theme, interface style (`uiStyle`), navigation position (`navPlacement`, `navRailRight`), locale, backup settings, sort preferences, data set grouping (`datasetGroupMode`), home status filter, list column preferences, default currency, exchange-rate settings, on-device AI switches, custom storage path | `storage_config.json` (default folder) | No | Local preference |
 | WebDAV credentials | `webdav_config.json` | No | Local secret/config only |
 | Sync base snapshots | `.sync_base/*.json` | No | Local merge tracking |
-| Backups | `backups/backup_*.json` | No | Local recovery; v2 bundles reference deduplicated image blobs |
+| Local backups | `backups/timeline-v3/`, `backups/backup_*.json` | No | Recovery points and previously saved bundles |
 | Backup image blobs | `backups/blobs/` | No | Content-addressed (`sha256`), shared across backups, reference-counted GC |
 | Exchange-rate cache | `exchange_rates.json` | No | Local cache/fallback data |
 | On-device AI insights | `ai_insights.json` | No | Per-device cache of generated insight cards (v1.6.0); never synced, backed up or exported; rebuildable, so an unreadable file reads as empty |
@@ -354,7 +354,7 @@ it left behind (see [`storage_config.json`](#storage_configjson),
   successful sync, used for three-way merge; also holds `upload_lock.json`, the local
   record of an in-flight upload used to detect an interrupted upload on next launch. See
   [WebDAV Sync](sync.md).
-- **`backups/`** — see [Backup and Restore](backup-restore.md) for the full v2 bundle
+- **`backups/`** — see [Backup and Restore](backup-restore.md) for the recovery point
   format and blob store layout.
 
 ### `storage_config.json` <a id="storage_configjson"></a>

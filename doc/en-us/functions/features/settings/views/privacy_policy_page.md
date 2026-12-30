@@ -1,5 +1,7 @@
 # lib/features/settings/views/privacy_policy_page.dart
 
+The notice covers the temporary server check, the selected cloud folder and on-device backup history. Backup history stays out of WebDAV.
+
 The four policy translations describe the selected WebDAV server, folder creation and temporary test file retries during v2 setup.
 
 `PrivacyPolicyPage` is a static settings sub-page that displays the app's privacy policy in the

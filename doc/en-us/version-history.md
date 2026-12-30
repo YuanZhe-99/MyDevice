@@ -1,5 +1,9 @@
 # Version history
 
+## 1.11.7 — Backup history and WebDAV setup (2026-12-30)
+
+Manual and daily [backups](backup-restore.md) save changes in one timeline. Deleting a backup or letting it expire preserves device records and images needed by later backups. Existing backups remain restorable. [WebDAV](sync.md) uses one setup flow with an initial data review. After restoring, review the result before allowing synchronization.
+
 ## 1.11.6 — WebDAV setup recovery and backup guidance (2026-12-30)
 
 [WebDAV v2 setup](sync.md) identifies outstanding file sync work, keeps the review available while another operation runs and lets you refresh changed data before confirming. After an interrupted publication, check for an existing library in the original folder. The backup page explains how to save a full copy if incremental backup fails.

@@ -10,7 +10,7 @@ A clean, privacy-first app for tracking all your devices with detailed hardware 
 - **Data Sets** — Organize storage drives into named data sets with per-device breakdown display.
 - **Map View** — Pin device locations on an interactive map for devices and network nodes.
 - **WebDAV Cloud Sync** — Sync data to your own cloud (e.g. Nextcloud) via WebDAV, with auto or manual sync.
-- **Backup & Restore** — One-tap full backup (data + images). Optional auto-backup with retention policies.
+- **Backup & Restore** — Save changes and referenced images locally, choose a date to restore, and control daily backups and retention.
 - **ZIP Export / Import** — Export all data as a `.zip` archive for easy migration.
 - **Multi-Language** — English, Japanese, Simplified Chinese, Traditional Chinese.
 

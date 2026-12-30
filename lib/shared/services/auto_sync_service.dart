@@ -38,14 +38,17 @@ class AutoSyncService {
       return config != null &&
           config.isConfigured &&
           config.autoSync &&
-          !(deviceWorkspace.state.value?.paused ?? false) &&
+          deviceWorkspace.state.value?.paused == false &&
           await WebDavPrivacy.allowed();
     },
     runSync: () async {
       final config = await WebDAVService.loadConfig();
       // The gate above already ran; a config that vanished in between simply
       // reports failure rather than throwing.
-      if (config == null || !config.isConfigured || !config.autoSync) {
+      if (config == null ||
+          !config.isConfigured ||
+          !config.autoSync ||
+          deviceWorkspace.state.value?.paused != false) {
         return const shared.AutoSyncResult(success: false);
       }
       return WebDAVService.sync(config);
@@ -174,15 +177,10 @@ class AutoSyncService {
   /// Notes: None.
   void stop() => _scheduler.stop();
 
-  /// Purpose: Called by storage save methods to schedule a debounced sync.
-  /// Inputs: None.
-  /// Returns: None.
-  /// Side effects: Restarts the 30-second debounce timer.
-  /// Notes: Ignored before `start()`.
-  void notifySaved() {
-    // The replica emits one event after the whole transaction commits.
-    if (deviceWorkspace.state.value == null) _scheduler.notifySaved();
-  }
+  /// Purpose: Preserve the storage callback for existing callers.
+  /// Inputs: None. Returns: None. Side effects: None.
+  /// Notes: Only committed workspace revisions schedule sync through localChanges.
+  void notifySaved() {}
 
   /// Purpose: Trigger a sync as soon as possible without waiting for the debounce timer.
   /// Inputs: None.

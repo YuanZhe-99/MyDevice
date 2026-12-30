@@ -1,6 +1,6 @@
 # lib/shared/services/auto_sync_service.dart
 
-With WebDAV v2 enabled, the scheduler listens to committed revisions. Startup, resume and timer work use the active WebDAV protocol and respect the restore pause.
+Only a bound, unpaused workspace can run automatic sync. Before setup, a saved account permits connection checks and reviewed setup. An unfinished upload or conflict can be recovered manually at its original destination.
 
 **Facade over the shared scheduler.** The lifecycle observer, 30-second save debounce, 15-minute
 periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_data` package
@@ -11,7 +11,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 | Hook | Value |
 |---|---|
 | `storage` | `DeviceStorageAdapter` restores dirty generations and pending conflicts before the first attempt. |
-| `isAutoSyncActive` | Config exists, is configured, and has `autoSync` enabled. |
+| `isAutoSyncActive` | Requires consent, a bound library, enabled `autoSync` and no restore pause. |
 | `runSync` | `WebDAVService.sync(config)` — never with `autoResolve`. |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`. |
 | `onPeriodicTick` | `BackupService.runAutoBackupIfNeeded`, so a desktop instance left running across midnight still takes its daily backup. |
@@ -40,7 +40,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 | `recordFinalizeResult` | method | B | Record a conflict finalization: success, or the failure "Failed to upload resolved sync conflicts". |
 | [`start`](#start) | method | A | Begin observing the lifecycle, sync once, and start the periodic timer. |
 | `stop` | method | B | Cancel both timers and stop observing the lifecycle. |
-| [`notifySaved`](#notifysaved) | method | A | Storage hook: restart the 30-second debounce. |
+| [`notifySaved`](#notifysaved) | method | A | `localChanges` schedules sync once per committed revision. `notifySaved()` remains an inert compatibility callback. |
 | [`requestSyncNow`](#requestsyncnow) | method | A | Cancel any pending debounce and sync immediately. |
 
 Of 21 rows, six are Tier A. The 19 `/// Purpose:` blocks include the library header. The class and two fields are listed separately.
@@ -89,8 +89,7 @@ The scheduler restores pending changes, sync health and retry deadlines from `.s
   AutoSyncService.instance.recordSyncResult(result);
   AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
   ```
-  (from `webdav_config_page.dart` after manual sync, force upload and force download, and from
-  `backup_page.dart` after its force upload)
+  (from `webdav_config_page.dart` after a manual operation)
 - **Notes:** This is how a status banner raised by a failed background sync clears after the user
   syncs successfully by hand.
 
@@ -113,23 +112,8 @@ The scheduler restores pending changes, sync health and retry deadlines from `.s
   WebDAV unconfigured or auto-sync off costs nothing. Before `start()`, `notifySaved()` is ignored.
 
 ### `void notifySaved()` <a id="notifysaved"></a>
-- **Kind:** method of `AutoSyncService`.
-- **Source:** `lib/shared/services/auto_sync_service.dart` (line 175).
-- **Purpose:** Let a storage save schedule a debounced sync.
-- **Inputs:** None.
-- **Returns:** None.
-- **Side effects:** Cancels any pending debounce timer and starts a new 30-second one that runs a
-  guarded sync.
-- **Algorithm:** Delegates to the scheduler: return if not started; otherwise replace the debounce
-  timer (trailing edge).
-- **Usage:**
-  ```dart
-  AutoSyncService.instance.notifySaved();
-  ```
-  (from `DeviceStorage.save` in [`device_storage.md`](../../features/devices/services/device_storage.md#save)
-  and the other storages' `save` methods; several edit and list pages also call it directly)
-- **Notes:** A burst of saves produces one sync 30 seconds after the last of them. Ignored before
-  [`start`](#start), so early storage writes cannot schedule a sync.
+
+`localChanges` schedules sync once per committed revision. `notifySaved()` remains an inert compatibility callback.
 
 ### `void requestSyncNow()` <a id="requestsyncnow"></a>
 - **Kind:** method of `AutoSyncService`.
@@ -156,7 +140,7 @@ The scheduler restores pending changes, sync health and retry deadlines from `.s
 - Auto-sync leaves `autoResolve` disabled: true two-sided conflicts are recorded as visible pending
   status rather than silently applying last-writer-wins.
 - Overlapping triggers are silently skipped by the in-flight guard.
-- `notifySaved()` is ignored before `start()`.
+- `localChanges` schedules sync once per committed revision. `notifySaved()` remains an inert compatibility callback.
 - **Behavior change from the extraction:** resume now cancels a pending save-debounce before syncing,
   instead of leaving it queued alongside the resume sync. The in-flight guard already made the
   difference unobservable; this simply unifies the three apps on one rule.

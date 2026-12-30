@@ -1,5 +1,7 @@
 # lib/features/settings/views/privacy_policy_page.dart
 
+隐私说明涵盖临时文件检查、用户指定的云端目录和设备本地的备份历史。备份历史不参与 WebDAV 同步。
+
 四种语言的政策均说明了所选 WebDAV 服务器、v2 设置时补建目录及重试临时测试文件的行为。
 
 `PrivacyPolicyPage` 是以活动语言区域语言（英语、简体中文、繁体中文或日语，每个变体作为字面 Dart 字符串嵌入）显示应用隐私政策的静态设置子页。它无网络或存储访问；唯一逻辑是挑显示哪个嵌入字符串。从 [`settings_page.dart`](settings_page.md) 经"Privacy Policy"列表块压入。此政策文本描述的底层事实（仅本地存储、WebDAV 同步、芯片搜索/地图块/汇率的第三方网络访问）见 [平台说明](../../../../platform-notes.md) 和 [数据格式](../../../../data-formats.md)。

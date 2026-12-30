@@ -1,19 +1,6 @@
 # lib/features/settings/views/backup_page.dart
 
-`_createBackup` 在增量备份失败时提示用户如何保留全量副本。
-
-启用 WebDAV v2 后，恢复后需到 WebDAV 面板批准同步。旧版强制上传入口隐藏。
-
-历史列表由 `MyAppsBackupTimeline` 按日期分组，格式切换和恢复操作仍由当前应用执行。
-
-格式开关保存 `BackupService.incremental`。历史列表同时显示旧备份包和时间线恢复点。
-
-DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保留偏好持久化、
-备份操作和恢复守卫。
-
-`BackupPage` 是本地备份的设置子页：它经 [`BackupService`](../../../shared/services/backup_service.md) 列出既有 `backups/backup_*.json` 捆绑、让用户创建新备份、切换自动备份和保留，并恢复或删除既有。恢复是本文件安全关键路径——它经 [`WebDAVService`](../../../shared/services/webdav_service.md) 和 [`AutoSyncService`](../../../shared/services/auto_sync_service.md) 直接与 WebDAV 自动同步交互，并在 [`SyncWakeLock`](../../../shared/services/sync_wake_lock.md) 下强制上传。本页流程所坐的完整备份格式、去重和恢复验证模型见 [备份、恢复与导出](../../../../backup-restore.md)，`_handlePostRestoreSync` 触发的同步语义见 [WebDAV 同步](../../../../sync.md)。
-
-下表记录 15 个声明。恢复模块列表可滚动。至少选中一项后才能继续，第二步再次显示所选时间和暂停自动同步的提示。
+`MyAppsBackupTimeline` 按日期列出所有备份。`_createBackup` 提示创建成功、数据未变或备份失败。`MyAppsBackupSettings` 只提供自动备份和保留期限。手动删除和到期清理都会将后继仍需的数据合并到下一保留点，验证替代清单后才移除原文件。
 
 ## 声明
 
@@ -25,7 +12,6 @@ DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保�
 | [`_load`](#_load) | 方法（`_BackupPageState`） | A | 从 `BackupService` 加载备份设置和当前备份列表。 |
 | [`_createBackup`](#_createbackup) | 方法（`_BackupPageState`） | A | 创建新备份并报告成功/失败。 |
 | [`_restoreBackup`](#_restorebackup) | 方法（`_BackupPageState`） | A | 挑模块、确认并恢复备份，为安全先禁用自动同步。 |
-| [`_handlePostRestoreSync`](#_handlepostrestoresync) | 方法（`_BackupPageState`） | A | 配置 WebDAV 时成功恢复后提供强制上传。 |
 | [`_deleteBackup`](#_deletebackup) | 方法（`_BackupPageState`） | A | 确认并删除备份捆绑，然后重载列表。 |
 | [`_toggleAutoBackup`](#_toggleautobackup) | 方法（`_BackupPageState`） | A | 持久化自动备份启用标志。 |
 | [`_setRetention`](#_setretention) | 方法（`_BackupPageState`） | A | 持久化备份保留天数设置。 |
@@ -52,59 +38,16 @@ DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保�
 - **备注：** 无。
 
 ### `Future<void> _createBackup()` <a id="_createbackup"></a>
-- **种类：** `_BackupPageState` 的方法
-- **来源：** `lib/features/settings/views/backup_page.dart`（第 69 行）
-- **用途：** 创建新本地备份捆绑并显示成功或失败 snackbar。
-- **输入：** 无。
-- **返回：** `Future<void>`。
-- **副作用：** 调用 `BackupService.createBackup()`（写新 `backup_*.json` 和 `backups/blobs/` 下任何新内容寻址 blob）；显示 `SnackBar`；成功时重载列表。
-- **算法：** Await `BackupService.createBackup()`；返回非 null 文件时显示 `backupCreated` snackbar 并调用 [`_load`](#_load) 刷新历史；否则显示 `backupFailed` snackbar。
-- **用法：** `build` 中"Create backup"列表块的 `onTap: _createBackup`（`lib/features/settings/views/backup_page.dart`，第 373 行）。
-- **备注：** 无。
+
+创建成功后刷新历史，数据未变时复用最近的恢复点。
 
 ### `Future<void> _restoreBackup(BackupInfo backup)` <a id="_restorebackup"></a>
-- **种类：** `_BackupPageState` 的方法
-- **来源：** `lib/features/settings/views/backup_page.dart`（第 96 行）
-- **用途：** 让用户挑从捆绑恢复哪些模块、确认破坏性操作并恢复它——作为安全措施先禁用 WebDAV 自动同步。
-- **输入：** `backup` — 用户点恢复的 `BackupInfo` 条目。
-- **返回：** `Future<void>`。
-- **副作用：** 读取捆绑可用模块；显示模块选择器对话框和确认对话框；可能调用 `WebDAVService.saveConfig` 禁用（并在空操作失败时重新启用）自动同步；调用 `BackupService.restoreBackup`（写数据/图像文件）；通知 `AutoSyncService`；显示 snackbar；调用 [`_handlePostRestoreSync`](#_handlepostrestoresync)。
-- **算法：**
-  1. 加载 `BackupService.getBackupModules(backup.file)`；为空（捆绑不可读）显示 `backupRestoreFailed` 并返回。
-  2. 显示 `_RestoreModuleDialog` 收集所选模块键；用户没挑或关闭则返回。
-  3. 显示取消/恢复确认 `AlertDialog`；未确认返回。
-  4. 加载当前 `WebDAVService.loadConfig()`。WebDAV 已配置且 `autoSync` 开启时立即用 `autoSync: false` 保存配置——**在任何恢复数据写入前**，使恢复中途崩溃或页面释放绝不能让恢复的旧数据保持自动同步启用（见 [备份、恢复与导出 — 恢复结果与自动同步禁用安全规则](../../../../backup-restore.md#restore-result-and-the-auto-sync-disable-safety-rule)）。
-  5. 调用 `BackupService.restoreBackup(backup.file, moduleKeys: selected)`。
-  6. 结果非 `ok` 时：只在步骤 4 禁用了它**且** `result.wroteAnything` 为 `false`（即本地数据保证未碰）时重新启用自动同步；显示 `backupRestoreFailed`；返回。
-  7. 成功时：调用 `AutoSyncService.instance.notifyLocalDataChangedNow()` 使打开页面立即重载恢复数据；`result.missingImages > 0` 时显示 `backupRestoreMissingImages` 警告；带恢复前配置（WebDAV 未配置则 `null`）调用 [`_handlePostRestoreSync`](#_handlepostrestoresync)。
-- **用法：** `build` 中每个备份历史块恢复按钮的 `onPressed: b.corrupt ? null : () => _restoreBackup(b)`（`lib/features/settings/views/backup_page.dart`，第 418 行）——标记 `corrupt` 的捆绑禁用。
-- **备注：** 步骤 4 的自动同步禁用刻意无 `mounted` 门：即使页面随后立即释放它也必须运行，因为让自动同步保持开启带恢复的旧本地数据会让下次同步把过期记录/删除传播给远程和每个其他同步设备。
 
-### `Future<void> _handlePostRestoreSync(WebDAVConfig? config)` <a id="_handlepostrestoresync"></a>
-- **种类：** `_BackupPageState` 的方法
-- **来源：** `lib/features/settings/views/backup_page.dart`（第 191 行）
-- **用途：** 成功恢复后配置了 WebDAV 同步时提供强制上传恢复数据；否则只确认恢复完成。
-- **输入：** `config` — 恢复前加载的 `WebDAVConfig`（[`_restoreBackup`](#_restorebackup) 已在其上禁用自动同步），同步未配置时 `null`。
-- **返回：** `Future<void>`。
-- **副作用：** `config` 非 null 时显示不可关闭对话框；确认时获取 `SyncWakeLock`、调用 `WebDAVService.forceUpload(config)`、释放唤醒锁并经 `AutoSyncService.instance.recordSyncResult` 记录结果；两种方式都显示 snackbar。
-- **算法：**
-  1. `config == null` 时显示普通 `backupRestored` snackbar 并返回——自动同步从未被碰，因此无可提供。
-  2. 否则显示组合"同步已禁用"通知（`backupRestoredSyncDisabled`）和强制上传提示（`backupForceUploadPrompt`）的不可关闭 `AlertDialog`。
-  3. 用户拒绝（或组件已卸载）时不重新启用自动同步地返回——它保持关闭直到用户在 WebDAV 页手动重新启用。
-  4. 确认时：获取 `SyncWakeLock`、在总是释放唤醒锁的 `try`/`finally` 内调用 `WebDAVService.forceUpload(config)`，然后记录结果并显示 `backupForceUploadDone`/`backupForceUploadFailed`。
-- **用法：** [`_restoreBackup`](#_restorebackup) 末尾的 `await _handlePostRestoreSync(webDavConfigured ? config : null);`（`lib/features/settings/views/backup_page.dart`，第 176 行）。
-- **备注：** 自动同步本身已更早在 `_restoreBackup` 中、任何文件写入前禁用；此方法只处理面向用户的后续决定（现在强制上传，或保持同步关闭直到用户重访 WebDAV 设置）。`forceUpload` 做什么见 [WebDAV 同步 — 强制上传/强制下载](../../../../sync.md#force-upload--force-download)。
+选择模块并确认还原时间。首次写入前关闭自动同步，仅在失败且未写入时恢复原设置。成功后重新加载页面，提示缺失图片并刷新历史。还原后的资料库需在 WebDAV 页面确认后才能同步。
 
 ### `Future<void> _deleteBackup(BackupInfo backup)` <a id="_deletebackup"></a>
-- **种类：** `_BackupPageState` 的方法
-- **来源：** `lib/features/settings/views/backup_page.dart`（第 249 行）
-- **用途：** 确认并接受时永久删除一个备份捆绑并刷新列表。
-- **输入：** `backup` — 用户点删除的 `BackupInfo` 条目。
-- **返回：** `Future<void>`。
-- **副作用：** 显示取消/删除确认对话框；确认时调用 `BackupService.deleteBackup(backup.file)`（删除捆绑文件，受该服务 blob-GC 宽限窗口约束——见 [备份、恢复与导出 — 垃圾收集](../../../../backup-restore.md#garbage-collection)）并重载。
-- **算法：** 显示确认 `AlertDialog`；结果不恰好 `true`、或组件未挂载时不删除地返回；否则 await `BackupService.deleteBackup` 然后 [`_load`](#_load)。
-- **用法：** `build` 中每个备份历史块删除按钮的 `onPressed: () => _deleteBackup(b)`（`lib/features/settings/views/backup_page.dart`，第 423 行）。
-- **备注：** 与恢复不同，删除无 `corrupt` 门控禁用——损坏捆绑仍可删除。
+
+手动删除和到期清理都会将后继仍需的数据合并到下一保留点，验证替代清单后才移除原文件。
 
 ### `Future<void> _toggleAutoBackup(bool value)` <a id="_toggleautobackup"></a>
 - **种类：** `_BackupPageState` 的方法

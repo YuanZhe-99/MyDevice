@@ -1,6 +1,6 @@
 # lib/shared/services/auto_sync_service.dart
 
-启用 WebDAV v2 后，调度器订阅已提交修订。启动、恢复和定时任务共用当前协议，并遵守恢复后的暂停状态。
+只有已绑定且未暂停的资料库可以自动同步。设置完成前，保存的账号可用于连接检查和手动设置。若有未完成的上传或冲突，可在原目标手动处理。
 
 **共享调度器的门面。** 生命周期观察者、30 秒保存防抖、15 分钟周期计时器、在途守卫和状态记账移到 `myapps_data` 包（`lib/src/sync/auto_sync_scheduler.dart`）。本应用的额外部分作为钩子留在这里。
 
@@ -9,7 +9,7 @@
 | 钩子 | 值 |
 |---|---|
 | `storage` | `DeviceStorageAdapter` 在首次尝试前恢复待同步代次和未解决冲突。 |
-| `isAutoSyncActive` | 配置存在、已配置且启用 `autoSync`。 |
+| `isAutoSyncActive` | 已确认隐私提醒，资料库已绑定，`autoSync` 已开启，且未处于还原暂停状态。 |
 | `runSync` | `WebDAVService.sync(config)`——绝不带 `autoResolve`。 |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`。 |
 | `onPeriodicTick` | `BackupService.runAutoBackupIfNeeded`，使跨午夜持续运行的桌面实例仍取每日备份。 |
@@ -38,7 +38,7 @@
 | `recordFinalizeResult` | 方法 | B | 记录冲突终定：成功，或失败 "Failed to upload resolved sync conflicts"。 |
 | [`start`](#start) | 方法 | A | 开始观察生命周期、同步一次并启动周期计时器。 |
 | `stop` | 方法 | B | 取消两个计时器并停止观察生命周期。 |
-| [`notifySaved`](#notifysaved) | 方法 | A | 存储钩子：重启 30 秒防抖。 |
+| [`notifySaved`](#notifysaved) | 方法 | A | `localChanges` 按已提交的修订调度同步。`notifySaved()` 仅保留兼容签名，不触发调度。 |
 | [`requestSyncNow`](#requestsyncnow) | 方法 | A | 取消任何挂起防抖并立即同步。 |
 
 表中有 21 行，其中 6 行为 Tier A。19 个 `/// Purpose:` 块包含库头，另有类和两个字段单独列出。
@@ -73,8 +73,7 @@
   AutoSyncService.instance.recordSyncResult(result);
   AutoSyncService.instance.notifyLocalDataChangedIfNeeded();
   ```
-  （来自 `webdav_config_page.dart` 的手动同步、强制上传和强制下载之后，以及
-  `backup_page.dart` 的强制上传之后）
+  （由 `webdav_config_page.dart` 在手动操作后调用）
 - **备注：** 后台同步失败引发的状态横幅正是这样在用户手动同步成功后清除的。
 
 ### `void start()` <a id="start"></a>
@@ -93,20 +92,8 @@
 - **备注：** 幂等。每个触发都先经过 `isAutoSyncActive` 门控，因此在 WebDAV 未配置或自动同步关闭时启动没有代价。`start()` 之前 `notifySaved()` 被忽略。
 
 ### `void notifySaved()` <a id="notifysaved"></a>
-- **种类：** `AutoSyncService` 的方法。
-- **来源：** `lib/shared/services/auto_sync_service.dart`（第 175 行）。
-- **用途：** 让存储保存调度一次防抖同步。
-- **输入：** 无。
-- **返回：** 无。
-- **副作用：** 取消任何挂起的防抖计时器，并启动一个新的 30 秒计时器来运行受守卫的同步。
-- **算法：** 委托给调度器：未启动则返回；否则替换防抖计时器（后沿）。
-- **用法：**
-  ```dart
-  AutoSyncService.instance.notifySaved();
-  ```
-  （来自 [`device_storage.md`](../../features/devices/services/device_storage.md#save) 中的 `DeviceStorage.save`
-  以及其他存储的 `save` 方法；若干编辑页和列表页也直接调用它）
-- **备注：** 一连串保存只在最后一次之后 30 秒产生一次同步。[`start`](#start) 之前被忽略，因此早期的存储写入无法调度同步。
+
+`localChanges` 按已提交的修订调度同步。`notifySaved()` 仅保留兼容签名，不触发调度。
 
 ### `void requestSyncNow()` <a id="requestsyncnow"></a>
 - **种类：** `AutoSyncService` 的方法。
@@ -129,7 +116,7 @@
 - 调度器从 `.sync_base/sync_state.json` 恢复待同步修改、最近同步状态和重试时间，同时读取待处理冲突。WebDAV 页面仅展示状态摘要，不显示原始错误或凭据。
 - 自动同步保持 `autoResolve` 禁用：真实双向冲突被记录为可见挂起状态而非静默应用最后写入者胜出。
 - 重叠触发被在途守卫静默跳过。
-- `notifySaved()` 在 `start()` 前被忽略。
+- `localChanges` 按已提交的修订调度同步。`notifySaved()` 仅保留兼容签名，不触发调度。
 - **抽取带来的行为变化：** 恢复现在同步前取消挂起保存防抖，而非让它与恢复同步一起排队。在途守卫已使差异不可观察；这只是把三个应用统一到一个规则。
 
 ## 调度器文档在哪里

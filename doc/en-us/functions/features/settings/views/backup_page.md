@@ -1,28 +1,6 @@
 # lib/features/settings/views/backup_page.dart
 
-`_createBackup` explains how to save a full copy when incremental capture fails.
-
-With WebDAV v2 enabled, after restore, use the WebDAV panel to approve synchronization. Legacy force upload is hidden.
-
-`MyAppsBackupTimeline` groups recovery points by local date. The app retains the format preference and all confirmation callbacks.
-
-The format switch saves `BackupService.incremental`. The history displays legacy bundles and timeline points together.
-
-MyAppsBackupSettings from DATA owns daily-backup and retention presentation.
-The page retains preference persistence, backup operations and restore safeguards.
-
-`BackupPage` is the Settings sub-page for local backups: it lists existing `backups/backup_*.json`
-bundles via [`BackupService`](../../../shared/services/backup_service.md), lets the user create a
-new backup, toggle auto-backup and retention, and restore or delete an existing one. Restoring is
-the safety-critical path in this file — it interacts directly with WebDAV auto-sync through
-[`WebDAVService`](../../../shared/services/webdav_service.md) and
-[`AutoSyncService`](../../../shared/services/auto_sync_service.md), and force-uploads under
-[`SyncWakeLock`](../../../shared/services/sync_wake_lock.md). See
-[Backup, Restore, and Export](../../../../backup-restore.md) for the full backup-format,
-deduplication, and restore-validation model this page's flows sit on top of, and
-[WebDAV Sync](../../../../sync.md) for the sync semantics `_handlePostRestoreSync` triggers.
-
-The declaration table covers 15 entries. The module list scrolls and requires a selection. The second dialog shows the selected time and explains that automatic sync pauses.
+`MyAppsBackupTimeline` groups all available backups by date. `_createBackup` reports a saved, unchanged or failed capture. `MyAppsBackupSettings` offers daily scheduling and retention. Deleting a point or expiring it merges its required data into the next retained point. Replacements are verified before the original files are retired.
 
 ## Declarations
 
@@ -34,7 +12,6 @@ The declaration table covers 15 entries. The module list scrolls and requires a 
 | [`_load`](#_load) | method (`_BackupPageState`) | A | Load backup settings and the current backup list from `BackupService`. |
 | [`_createBackup`](#_createbackup) | method (`_BackupPageState`) | A | Create a new backup and report success/failure. |
 | [`_restoreBackup`](#_restorebackup) | method (`_BackupPageState`) | A | Pick modules, confirm, and restore a backup, disabling auto-sync first for safety. |
-| [`_handlePostRestoreSync`](#_handlepostrestoresync) | method (`_BackupPageState`) | A | Offer a force-upload after a successful restore when WebDAV is configured. |
 | [`_deleteBackup`](#_deletebackup) | method (`_BackupPageState`) | A | Confirm and delete a backup bundle, then reload the list. |
 | [`_toggleAutoBackup`](#_toggleautobackup) | method (`_BackupPageState`) | A | Persist the auto-backup enabled flag. |
 | [`_setRetention`](#_setretention) | method (`_BackupPageState`) | A | Persist the backup retention-days setting. |
@@ -68,103 +45,16 @@ The declaration table covers 15 entries. The module list scrolls and requires a 
 - **Notes:** None.
 
 ### `Future<void> _createBackup()` <a id="_createbackup"></a>
-- **Kind:** method of `_BackupPageState`
-- **Source:** `lib/features/settings/views/backup_page.dart` (line 69)
-- **Purpose:** Create a new local backup bundle and show a success or failure snackbar.
-- **Inputs:** None.
-- **Returns:** `Future<void>`.
-- **Side effects:** Calls `BackupService.createBackup()` (writes a new `backup_*.json` and any new
-  content-addressed blobs under `backups/blobs/`); shows a `SnackBar`; reloads the list on success.
-- **Algorithm:** Awaits `BackupService.createBackup()`; if it returns a non-null file, shows the
-  `backupCreated` snackbar and calls [`_load`](#_load) to refresh the history; otherwise shows the
-  `backupFailed` snackbar.
-- **Usage:** `onTap: _createBackup` on the "Create backup" list tile in `build`
-  (`lib/features/settings/views/backup_page.dart`, line 373).
-- **Notes:** None.
+
+Capture a point and reload history after success. Unchanged input reuses the latest point.
 
 ### `Future<void> _restoreBackup(BackupInfo backup)` <a id="_restorebackup"></a>
-- **Kind:** method of `_BackupPageState`
-- **Source:** `lib/features/settings/views/backup_page.dart` (line 96)
-- **Purpose:** Let the user pick which modules to restore from a bundle, confirm the destructive
-  action, and restore it — disabling WebDAV auto-sync first as a safety measure.
-- **Inputs:** `backup` — the `BackupInfo` entry the user tapped restore on.
-- **Returns:** `Future<void>`.
-- **Side effects:** Reads the bundle's available modules; shows a module-picker dialog and a
-  confirmation dialog; may call `WebDAVService.saveConfig` to disable (and, on a no-op failure,
-  re-enable) auto-sync; calls `BackupService.restoreBackup` (writes data/image files); notifies
-  `AutoSyncService`; shows snackbars; calls [`_handlePostRestoreSync`](#_handlepostrestoresync).
-- **Algorithm:**
-  1. Loads `BackupService.getBackupModules(backup.file)`; if empty (bundle unreadable), shows
-     `backupRestoreFailed` and returns.
-  2. Shows `_RestoreModuleDialog` to collect the selected module keys; returns if the user picked
-     none or dismissed it.
-  3. Shows a Cancel/Restore confirmation `AlertDialog`; returns if not confirmed.
-  4. Loads the current `WebDAVService.loadConfig()`. If WebDAV is configured and `autoSync` is on,
-     immediately saves the config with `autoSync: false` — **before any restore data is written**,
-     so a crash or page disposal mid-restore can never leave restored-old data with auto-sync
-     still enabled (see
-     [Backup, Restore, and Export](../../../../backup-restore.md#restore-result-and-the-auto-sync-disable-safety-rule)).
-  5. Calls `BackupService.restoreBackup(backup.file, moduleKeys: selected)`.
-  6. If the result is not `ok`: re-enables auto-sync only if it was disabled in step 4 **and**
-     `result.wroteAnything` is `false` (i.e. local data is guaranteed untouched); shows
-     `backupRestoreFailed`; returns.
-  7. On success: calls `AutoSyncService.instance.notifyLocalDataChangedNow()` so open pages reload
-     the restored data immediately; shows a `backupRestoreMissingImages` warning if
-     `result.missingImages > 0`; calls [`_handlePostRestoreSync`](#_handlepostrestoresync) with the
-     pre-restore config (or `null` if WebDAV wasn't configured).
-- **Usage:** `onPressed: b.corrupt ? null : () => _restoreBackup(b)` on each backup history tile's
-  restore button in `build` (`lib/features/settings/views/backup_page.dart`, line 418) — disabled
-  for bundles flagged `corrupt`.
-- **Notes:** Step 4's auto-sync disable happens with no `mounted` gate, deliberately: it must run
-  even if the page is disposed immediately after, since leaving auto-sync on with restored-old
-  local data would let the next sync propagate stale records/deletions to the remote and every
-  other synced device.
 
-### `Future<void> _handlePostRestoreSync(WebDAVConfig? config)` <a id="_handlepostrestoresync"></a>
-- **Kind:** method of `_BackupPageState`
-- **Source:** `lib/features/settings/views/backup_page.dart` (line 191)
-- **Purpose:** After a successful restore, offer to force-upload the restored data when WebDAV
-  sync was configured; otherwise just confirm the restore completed.
-- **Inputs:** `config` — the `WebDAVConfig` loaded before the restore (auto-sync already disabled
-  on it by [`_restoreBackup`](#_restorebackup)), or `null` if sync isn't configured.
-- **Returns:** `Future<void>`.
-- **Side effects:** Shows a non-dismissible dialog when `config` is non-null; on confirmation,
-  acquires `SyncWakeLock`, calls `WebDAVService.forceUpload(config)`, releases the wake lock, and
-  records the result via `AutoSyncService.instance.recordSyncResult`; shows a snackbar either way.
-- **Algorithm:**
-  1. If `config == null`, shows the plain `backupRestored` snackbar and returns — auto-sync was
-     never touched, so there's nothing else to offer.
-  2. Otherwise shows a non-dismissible `AlertDialog` combining the "sync disabled" notice
-     (`backupRestoredSyncDisabled`) with the force-upload prompt (`backupForceUploadPrompt`).
-  3. If the user declines (or the widget is unmounted), returns without re-enabling auto-sync —
-     it stays off until the user manually re-enables it on the WebDAV page.
-  4. If confirmed: acquires `SyncWakeLock`, calls `WebDAVService.forceUpload(config)` inside a
-     `try`/`finally` that always releases the wake lock, then records the result and shows
-     `backupForceUploadDone`/`backupForceUploadFailed`.
-- **Usage:** `await _handlePostRestoreSync(webDavConfigured ? config : null);` at the end of
-  [`_restoreBackup`](#_restorebackup) (`lib/features/settings/views/backup_page.dart`, line 176).
-- **Notes:** Auto-sync itself was already disabled earlier, in `_restoreBackup`, before any file
-  was written; this method only handles the user-facing follow-up decision (force-upload now, or
-  leave sync off until the user revisits WebDAV settings). See
-  [WebDAV Sync](../../../../sync.md#force-upload--force-download) for what `forceUpload` does.
+Select modules and confirm the time. Disable automatic sync before the first write. Re-enable it only after a failure with no writes. On success reload the views, warn about missing images and refresh the history. Approval on the WebDAV page is required to publish a restored library.
 
 ### `Future<void> _deleteBackup(BackupInfo backup)` <a id="_deletebackup"></a>
-- **Kind:** method of `_BackupPageState`
-- **Source:** `lib/features/settings/views/backup_page.dart` (line 249)
-- **Purpose:** Confirm and, if accepted, permanently delete one backup bundle and refresh the list.
-- **Inputs:** `backup` — the `BackupInfo` entry the user tapped delete on.
-- **Returns:** `Future<void>`.
-- **Side effects:** Shows a Cancel/Delete confirmation dialog; on confirmation calls
-  `BackupService.deleteBackup(backup.file)` (deletes the bundle file, subject to that service's
-  blob-GC grace window — see
-  [Backup, Restore, and Export](../../../../backup-restore.md#garbage-collection)) and reloads.
-- **Algorithm:** Shows the confirmation `AlertDialog`; if the result is not exactly `true`, or the
-  widget is unmounted, returns without deleting; otherwise awaits `BackupService.deleteBackup` then
-  [`_load`](#_load).
-- **Usage:** `onPressed: () => _deleteBackup(b)` on each backup history tile's delete button in
-  `build` (`lib/features/settings/views/backup_page.dart`, line 423).
-- **Notes:** Unlike restore, delete has no `corrupt`-gated disable — a corrupt bundle can still be
-  deleted.
+
+Deleting a point or expiring it merges its required data into the next retained point. Replacements are verified before the original files are retired.
 
 ### `Future<void> _toggleAutoBackup(bool value)` <a id="_toggleautobackup"></a>
 - **Kind:** method of `_BackupPageState`

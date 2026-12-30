@@ -1,17 +1,6 @@
 # lib/shared/views/webdav_config_page.dart
 
-`build` 传入 `ReplicaSetupLabels`，区分校验、上传与本机切换，并在相应步骤提供恢复操作。
-
-启用 WebDAV v2 后，`MyAppsReplicaPanel` 检查服务器条件、预览建库或加入、展示持久化冲突和选择项。切换后隐藏文件强制操作。
-
-`build` 通过本地化的 `ReplicaErrorLabels` 提供设置步骤中的临时锁定、路径错误、配额不足、连接和服务器故障提示。处理建议旁只显示请求方法和状态码。
-
-MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自动同步和断开控件。
-控制器、校验、确认、冲突解决和操作回调留在应用。凭据和线上格式不变。
-
-`WebDAVConfigPage` 是 WebDAV 同步设置页：它编辑/保存 `WebDAVConfig`、测试连接，并经 [`WebDAVService`](../services/webdav_service.md) 驱动每个前台同步操作（手动同步、强制上传、强制下载、冲突解决），经 [`AutoSyncService`](../services/auto_sync_service.md) 报告结果并在传输在途时持有 [`SyncWakeLock`](../services/sync_wake_lock.md)。这是 [WebDAV 同步](../../../sync.md)（9 步流程、手动-vs-自动同步语义、唤醒锁和强制上传/下载）端到端描述、[同步演练](../../../examples/sync-walkthrough.md) 具体走查的页面。嵌套 `_ConflictDialog` 是 [三方合并](../../../algorithms/three-way-merge.md) 冲突输出的 UI 半边——每个 `RecordConflict` 一个对话框，由 `_resolveConflicts` 顺序显示。
-
-下表记录 22 个声明。窄屏下预设按钮可换行，测试连接与保存按钮纵向排列。
+`MyAppsReplicaPanel` 负责检查服务器、选择来源、确认、审阅冲突及还原后审批。`ReplicaSetupLabels` 和 `ReplicaErrorLabels` 提供步骤及脱敏错误消息。只有已绑定且未暂停的资料库可以自动同步。设置完成前，保存的账号可用于连接检查和手动设置。若有未完成的上传或冲突，可在原目标手动处理。
 
 ## 声明
 
@@ -27,15 +16,12 @@ MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自�
 | [`_saveConfig`](#_saveconfig) | 方法（`_WebDAVConfigPageState`） | A | 把当前表单持久化为 WebDAV 配置，完整配置时触发立即同步。 |
 | [`_testConnection`](#_testconnection) | 方法（`_WebDAVConfigPageState`） | A | 测试到配置 WebDAV 服务器的连通性。 |
 | [`_syncNow`](#_syncnow) | 方法（`_WebDAVConfigPageState`） | A | 运行手动前台同步并把结果路由到冲突解决或普通结果对话框。 |
-| [`_showSyncResult`](#_showsyncresult) | 方法（`_WebDAVConfigPageState`） | A | 呈现非冲突同步/强制结果：失败对话框、警告对话框或成功 snackbar。 |
-| [`_forceUpload`](#_forceupload) | 方法（`_WebDAVConfigPageState`） | A | 确认并运行破坏性强制上传（本地覆盖远程）。 |
-| [`_forceDownload`](#_forcedownload) | 方法（`_WebDAVConfigPageState`） | A | 确认并运行破坏性强制下载（远程覆盖本地）。 |
-| `_confirmForceAction` | 方法（组件辅助） | B | 为破坏性强制操作显示取消/确认对话框。 |
+| [`_showSyncResult`](#_showsyncresult) | 方法（`_WebDAVConfigPageState`） | A | 呈现非冲突同步结果：失败对话框、警告对话框或成功 snackbar。 |
 | `_progressText` | 方法（`_WebDAVConfigPageState`） | B | 把 `SyncProgress` 阶段映射到本地化状态行。 |
 | [`_resolveConflicts`](#_resolveconflicts) | 方法（`_WebDAVConfigPageState`） | A | 每个挂起冲突显示一个对话框，然后上传解决数据。 |
 | [`_disconnect`](#_disconnect) | 方法（`_WebDAVConfigPageState`） | A | 删除保存 WebDAV 配置并清除表单。 |
 | `_fillNextcloud` | 方法（`_WebDAVConfigPageState`） | B | 用 Nextcloud WebDAV URL/路径预设填充表单。 |
-| `build` | 方法（组件） | B | 渲染配置表单、同步状态卡片、进度条和同步/强制/断开操作，放在封顶 `formMaxWidth` 并居中的一列里。 |
+| `build` | 方法（组件） | B | 渲染配置表单、同步状态卡片、进度条和同步/断开操作，放在封顶 `formMaxWidth` 并居中的一列里。 |
 | `_ConflictDialog`（构造函数） | 构造函数 | B | 存储要显示的冲突。 |
 | [`_modifiedAtOf`](#_modifiedatof) | 方法（`_ConflictDialog`，静态） | A | 从动态冲突记录提取显示就绪 `modifiedAt` 时间戳（如有）。 |
 | `build`（`_ConflictDialog`） | 方法（组件） | B | 渲染冲突对话框：记录名、两侧时间戳/ID、保留本地/保留远程操作。 |
@@ -92,61 +78,12 @@ MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自�
 - **备注：** 用内存 `_currentConfig` 而非保存配置，使用户能在保存前测试变更。
 
 ### `Future<void> _syncNow()` <a id="_syncnow"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 159 行）
-- **用途：** 运行手动、前台三方同步并把结果路由到冲突解决或普通结果对话框/snackbar。
-- **输入：** 无。
-- **返回：** `Future<void>`。
-- **副作用：** 设 `_syncing`；获取/释放 `SyncWakeLock`；调用 `WebDAVService.sync(_currentConfig)`（完整 9 步流程）；记录结果并经 `AutoSyncService` 通知本地数据变更监听器；可能经 [`_resolveConflicts`](#_resolveconflicts) 或 [`_showSyncResult`](#_showsyncresult) 显示对话框/snackbar。
-- **算法：**
-  1. 设 `_syncing = true` 并获取 `SyncWakeLock`（前台手动同步整个操作持有唤醒锁，按 [WebDAV 同步 — 唤醒锁](../../../sync.md#wake-lock)）。
-  2. 在总是释放唤醒锁、仍挂载时清除 `_syncing` 的 `try`/`finally` 内 await `WebDAVService.sync(_currentConfig)`。
-  3. 同步完成后未挂载提前返回。
-  4. 调用 `AutoSyncService.instance.recordSyncResult(result)` 然后 `notifyLocalDataChangedIfNeeded()`，使其他打开页面拾取任何合并数据。
-  5. `result.hasConflicts` 时委托 [`_resolveConflicts(result)`](#_resolveconflicts) 并返回；否则委托 [`_showSyncResult(result)`](#_showsyncresult)。
-- **用法：** `build` 中"立即同步"按钮的 `onPressed: _syncing ? null : _syncNow`（`lib/shared/views/webdav_config_page.dart`，第 632 行）——同步已运行时禁用。隐式用 `autoResolve: false`，因为从此手动路径调用的 `WebDAVService.sync` 总是浮出冲突而非自动解决（见 [WebDAV 同步 — 手动 vs 自动同步](../../../sync.md#manual-vs-auto-sync)）。
-- **备注：** 唤醒锁和 `_syncing` 标志都在 `finally` 释放/清除，因此 `WebDAVService.sync` 的异常不能使页面卡在"同步中"状态或泄漏唤醒锁。
+
+确认隐私提醒后，在唤醒锁保护下同步已绑定的资料库。文件引擎遗留的未决操作通过单独的手动恢复入口处理。完成后刷新状态，冲突由用户逐项审核。
 
 ### `Future<void> _showSyncResult(SyncResult result)` <a id="_showsyncresult"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 186 行）
-- **用途：** 呈现完成（非冲突）同步或强制上传/下载结果：带错误文本的失败对话框、列出每个警告的成功带警告对话框，或普通成功 snackbar。
-- **输入：** `result` — 无挂起冲突的 `SyncResult`。
-- **返回：** `Future<void>`。
-- **副作用：** 显示对话框（失败或警告 case）或 `SnackBar`（普通成功 case）。
-- **算法：**
-  1. 未挂载立即返回。
-  2. `!result.success` 时显示把 `result.error` 放 `SelectableText` 的 `AlertDialog` 并返回。
-  3. 否则 `result.warnings.isNotEmpty`（如逐图像同步失败——见 [WebDAV 同步 — 图像同步](../../../sync.md#image-sync)）时显示列出每个警告字符串的 `AlertDialog` 并返回。
-  4. 否则显示普通 `settingsWebDAVSyncSuccess` snackbar。
-- **用法：** 无冲突时从 [`_syncNow`](#_syncnow) 调用，传输完成后从 [`_forceUpload`](#_forceupload)/[`_forceDownload`](#_forcedownload) 调用。
-- **备注：** 三分支互斥并按此顺序检查——失败结果绝不落入警告分支。
 
-### `Future<void> _forceUpload()` <a id="_forceupload"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 256 行）
-- **用途：** 显式破坏性操作确认后，用本地副本覆盖远程数据文件和图像，不合并。
-- **输入：** 无。
-- **返回：** `Future<void>`。
-- **副作用：** 显示确认对话框；设 `_syncing`；获取/释放 `SyncWakeLock`；调用 `WebDAVService.forceUpload(_currentConfig)`（覆盖远程文件）；记录结果；经 `_showSyncResult` 显示结果。
-- **算法：**
-  1. 显示带强制上传文案的共享 `_confirmForceAction` 对话框；未确认或未挂载返回。
-  2. 设 `_syncing = true`、获取 `SyncWakeLock`。
-  3. 在释放唤醒锁并清除 `_syncing` 的 `try`/`finally` 内 await `WebDAVService.forceUpload(_currentConfig)`。
-  4. 记录结果并通知本地数据变更监听器，然后调用 [`_showSyncResult(result)`](#_showsyncresult)。
-- **用法：** `build` 中"强制上传"按钮的 `onPressed: _syncing ? null : _forceUpload`（`lib/shared/views/webdav_config_page.dart`，第 651 行）。
-- **备注：** 唤醒锁只在*用户确认后*获取，不在确认对话框本身显示时——见 [WebDAV 同步 — 唤醒锁](../../../sync.md#wake-lock)。`forceUpload` 完全不合并或不检查冲突（见 [WebDAV 同步 — 强制上传/强制下载](../../../sync.md#force-upload--force-download)），因此此按钮只在破坏性操作确认后提供。
-
-### `Future<void> _forceDownload()` <a id="_forcedownload"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 287 行）
-- **用途：** 显式破坏性操作确认后，用远程副本覆盖本地数据文件和图像，不合并。
-- **输入：** 无。
-- **返回：** `Future<void>`。
-- **副作用：** 显示确认对话框；设 `_syncing`；获取/释放 `SyncWakeLock`；调用 `WebDAVService.forceDownload(_currentConfig)`（覆盖本地文件）；记录结果；经 `_showSyncResult` 显示结果。
-- **算法：** 与 [`_forceUpload`](#_forceupload) 相同形态，替换 `WebDAVService.forceDownload(_currentConfig)` 和强制下载确认文案。
-- **用法：** `build` 中"强制下载"按钮的 `onPressed: _syncing ? null : _forceDownload`（`lib/shared/views/webdav_config_page.dart`，第 659 行）。
-- **备注：** `forceDownload` 仅下载且不取远程锁（见 [WebDAV 同步 — 强制上传/强制下载](../../../sync.md#force-upload--force-download)）——与 [`_forceUpload`](#_forceupload) 不同，远程绝不被此路径写。
+显示操作结果和图片警告，冲突另行审阅。
 
 ### `Future<void> _resolveConflicts(SyncResult result)` <a id="_resolveconflicts"></a>
 - **种类：** `_WebDAVConfigPageState` 的方法

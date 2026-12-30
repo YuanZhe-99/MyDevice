@@ -1,6 +1,6 @@
 # Architecture
 
-After the user enables [WebDAV v2](sync.md), `deviceWorkspace` owns registered reads and writes, images, backups and transfers. Existing model codecs validate data and the worker persists record changes and pending state together. The original file storage rules below apply to installations that have not switched.
+After the user enables [WebDAV](sync.md), `deviceWorkspace` owns registered reads and writes, images, backups and transfers. Existing model codecs validate data and the worker persists record changes and pending state together. The original file storage rules below apply to installations that have not switched.
 
 Shared AI runtime ownership and clone instructions: [shared-ai.md](shared-ai.md).
 
@@ -173,7 +173,7 @@ what keeps their wire format, backup format, and lock semantics interoperable.
 - **What stays here:** all models, the per-feature storage hubs, the per-module merge wrappers,
   `mergeAssignments`, the Markdown export, and every page.
 - **What moved:** the transport, lock lifecycle, merge pipeline, `.sync_base` snapshots, image sync,
-  backup bundle and blob store, ZIP allowlist, and sync scheduling.
+  backup timeline and image store, ZIP allowlist, and sync scheduling.
 - **The seam:** [`functions/app/data_modules.md`](functions/app/data_modules.md) declares the
   `StorageAdapter` over `DeviceStorage` plus one `DataModule` per data file. It is the single source
   of truth for data-file names and backup module keys; the storage hubs' own file-name constants

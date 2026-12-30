@@ -593,7 +593,7 @@ packages:
       path: "packages/myapps_data"
       relative: true
     source: path
-    version: "1.4.2"
+    version: "1.5.0"
   myapps_profile:
     dependency: "direct main"
     description:

@@ -4,8 +4,6 @@ P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing
 
 ## Hardware and network additions (1.9.0)
 
-If an incremental backup fails, turn off **Incremental backup** and choose **Create backup** to save a full copy. Check your data and referenced images before enabling incremental backups again.
-
 Lists and membership configuration/CSV metadata travel in existing JSON modules
 through backup/restore and ZIP. Markdown includes every GPU/display, type/role,
 refresh rate and notes. Raw EasyTier configuration remains in JSON only.
@@ -15,17 +13,19 @@ This page covers `lib/shared/services/backup_service.dart` (local backup/restore
 [Data Formats](data-formats.md) for the model `fromJson` parsers used to validate
 restored data, and [WebDAV Sync](sync.md) for why restoring interacts with auto-sync.
 
-## Incremental recovery points
+## Backup history
 
-After [WebDAV v2 activation](sync.md), full backups and ZIP exports use a consistent SQLite snapshot. Incremental backups read revision history. Restore first protects the current state and commits selected records and images together. Review the data before allowing publication in WebDAV settings. Auto-sync remains a separate choice. File scanning and force-upload instructions below apply to legacy sync only.
+Use **Create backup** to save a recovery point. Daily backups follow the same rules. The first point includes all registered records and their referenced images. Later points store changes and reuse identical images. Unchanged data reuses the last point. Backups work before WebDAV setup and stay on this device. Keep the entire `backups/` directory together when moving history.
 
-The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.
+The history groups points by date. Use the menu beside a time to restore or delete it. Deleting A from A → B → C merges the data B still needs into B. Deleting B instead keeps A and stores the changes from A to C. The remaining times, records and images are preserved. Automatic expiration follows the same rules. If validation fails, check available space, the records and their images before retrying.
 
-Enable **Incremental backup** on the backup page to use format 3 for new manual and daily backups. The first point captures registered modules and referenced images. Subsequent points store changed records and reuse existing images. Unchanged data reuses the latest point. The size shown covers the new segment and manifest. Keep the entire `backups/timeline-v3/` folder together. It stays out of WebDAV and ZIP transfers.
+The file store compares registered modules. After [WebDAV setup](sync.md), backups read committed SQLite revisions. Restore checks dependencies and protects current data before replacement. Review the result in WebDAV settings before allowing synchronization. Automatic sync stays off until you enable it.
 
-Both formats remain selectable after changing the switch. Restoration validates the chain and protects the current modules before replacement. Image restoration remains separately selectable. The live file store still requires reading each module during capture.
+Images can be selected separately during restore.
 
-## Backup format v2
+## Restoring existing bundles
+
+Existing JSON bundles and their images remain available in the same list. Only the timeline receives new points.
 
 Each `backups/backup_*.json` bundle (`_backupFormat: 2`) stores:
 
@@ -48,15 +48,11 @@ static const modules = <String, String>{
 
 ### Deduplication
 
-`createBackup()` hashes every file under `images/` with SHA-256 and writes it to
-`backups/blobs/<hash><ext>` only if that blob doesn't already exist. **Identical images
-are stored once and shared by every backup that references them** — repeated backups of
-an unchanged image library stay small because only the `_imageRefs` map (not the image
-bytes) grows per backup.
+Existing bundles share image blobs by digest. The timeline stores referenced images independently.
 
 ### Garbage collection
 
-`_collectUnreferencedBlobs()` runs after every create/delete/retention pass:
+`_collectUnreferencedBlobs()` runs after deleting or expiring bundles:
 
 - It walks every remaining `backup_*.json`, and if **any** bundle fails to parse, the
   whole GC pass **aborts** — the reference set is unknown, so nothing is deleted under
@@ -163,9 +159,7 @@ After a successful restore:
 1. The backup page reloads open pages via
    `AutoSyncService.notifyLocalDataChangedNow()`.
 2. It warns (`backupRestoreMissingImages`) if any v2 image blobs were missing.
-3. Only when WebDAV sync is configured, it asks whether to force-upload the restored
-   data (holding the sync wake lock; the result is recorded in sync status). See
-   [WebDAV Sync](sync.md#force-upload--force-download).
+3. Check the data and approve synchronization in [WebDAV settings](sync.md).
 
 ## ZIP export/import
 

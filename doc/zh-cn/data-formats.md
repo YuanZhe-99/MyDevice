@@ -1,8 +1,8 @@
 # 数据格式
 
-启用 [v2](sync.md) 后，`.replica-v2/active/` 保存 `replica.sqlite`、设备身份、同步配置及已验证的图片对象。`view/` 是可重建的显示缓存。原模块文件停止更新。ZIP 和备份按注册表导出，不包含数据库、身份、凭据或待发队列。
+启用 [WebDAV](sync.md) 后，`.replica-v2/active/` 保存 `replica.sqlite`、设备身份、同步配置及已验证的图片对象。`view/` 是可重建的显示缓存。原模块文件停止更新。ZIP 和备份按注册表导出，不包含数据库、身份、凭据或待发队列。
 
-`storage_config.json` 的 `incrementalBackupEnabled` 默认为 false，决定新本机备份的格式。`backups/timeline-v3/` 下的清单、数据段和图片仅保存在本机。
+所有新备份统一写入 `backups/timeline-v3/`，清单、压缩数据段和图片对象仅保存在本机。保存备份设置时移除废弃的 `incrementalBackupEnabled` 键。
 
 P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块顺序保持不变。
 
@@ -201,7 +201,7 @@ VPS 条目使用的对象形态，用于承载那些有意不收入 `cpus.json` 
 | 主题、界面风格（`uiStyle`）、导航栏位置（`navPlacement`、`navRailRight`）、语言区域、备份设置、排序偏好、数据集分组（`datasetGroupMode`）、首页状态筛选、列表列数偏好、默认货币、汇率设置、端侧 AI 开关、自定义存储路径 | `storage_config.json`（默认文件夹） | 否 | 本地偏好 |
 | WebDAV 凭据 | `webdav_config.json` | 否 | 仅本地机密/配置 |
 | 同步基础快照 | `.sync_base/*.json` | 否 | 本地合并跟踪 |
-| 备份 | `backups/backup_*.json` | 否 | 本地恢复；v2 捆绑引用去重图像 blob |
+| 本机备份 | `backups/timeline-v3/`、`backups/backup_*.json` | 否 | 恢复点及已有的独立备份包 |
 | 备份图像 blob | `backups/blobs/` | 否 | 内容寻址（`sha256`），跨备份共享，引用计数 GC |
 | 汇率缓存 | `exchange_rates.json` | 否 | 本地缓存/回退数据 |
 | 端侧 AI 洞察 | `ai_insights.json` | 否 | 本设备已生成洞察卡片的缓存（v1.6.0）；从不同步、备份或导出；可重建，因此不可读的文件读作空 |
@@ -211,7 +211,7 @@ VPS 条目使用的对象形态，用于承载那些有意不收入 `cpus.json` 
 - **`storage_config.json`** — 平台默认文件夹中的唯一文件（见[下文](#storage_configjson)），保存本地、不同步偏好（主题、语言区域、备份设置、排序偏好、数据集列表的分组 `datasetGroupMode`（不分组时缺席；见[下文](#storage_configjson-key-datasetgroupmode)）、首页列表上次的状态筛选 `deviceStatusFilter`（为“全部”时缺席）、默认货币、汇率设置、自定义存储路径、托盘/最小化/关闭到托盘标志、本地 API 端口/凭据，以及四个列表列数偏好 `deviceListColumns`、`networkListColumns`、`dataSetListColumns` 和 `serviceListColumns`——钉住时为 1–4 的整数，自动时缺席；见[自适应布局](adaptive-layout.md#how-many-columns)），以及端侧 AI 开关 `onDeviceAiEnabled` 和 `onDeviceAiPreferFast`（v1.6.0）——只在为 `true` 时写入、关闭时移除，属于本设备，因为是否有模型是设备的属性，以及（v1.11.0）路由器键 `aiComputePreference`、`aiGpuFailures`、`aiCustomModels` 和 `aiModelAliases`，分别保存本地模型计算选择、GPU 失败记录、自定义 Hugging Face 模型和模型名称——从不同步，也不进入备份；见[端侧 AI](on-device-ai.md)）。
 - **`webdav_config.json`** — 仅本地 WebDAV 凭据/配置；绝不同步。
 - **`.sync_base/`** — 上次成功同步的逐数据文件基础快照（`device_data.json`、`network_data.json`、`dataset_data.json`、`service_data.json`），用于三方合并；也持有 `upload_lock.json`，用于下次启动检测中断上传的进行中上传本地记录。见 [WebDAV 同步](sync.md)。
-- **`backups/`** — 完整 v2 捆绑格式和 blob 存储布局见 [备份与恢复](backup-restore.md)。
+- **`backups/`** — 恢复点格式和 blob 存储布局见 [备份与恢复](backup-restore.md)。
 
 ### `storage_config.json` <a id="storage_configjson"></a>
 

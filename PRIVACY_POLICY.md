@@ -8,7 +8,7 @@ MyDevice!!!!! **does not collect, upload, or share any personal information**. T
 
 ## Data Storage
 
-All data you enter in the app — device information, specs, cover images, and settings — is stored locally on your device. Choose a custom local folder before switching to WebDAV v2 (**Desktop Version Only**).
+All data you enter in the app — device information, specs, cover images, and settings — is stored locally on your device. Choose a custom local folder before setting up WebDAV sync (**Desktop Version Only**).
 
 ## Network Access
 
@@ -18,7 +18,7 @@ MyDevice!!!!! accesses the internet only in the following situations:
 - **Device spec search** *(full flavor only)*: When you actively search for a device, the app sends the text you typed to Notebookcheck (notebookcheck.net) and PhoneDB (phonedb.net), for Apple products also to Apple Support (support.apple.com), and, only when none of these finds the device, to Wikipedia (en.wikipedia.org), to retrieve publicly available specifications such as chipset, memory, display, battery, operating system, and release date. If you then choose to download a device image, the app fetches that image from the same source (Apple's and Wikimedia's image servers for those two). **This feature is not included in versions distributed through the App Store or Google Play.**
 - **Map tiles**: When you use the map view to set or display device locations, the app loads map tile images from OpenStreetMap (tile.openstreetmap.org).
 - **Exchange rates**: If automatic exchange-rate updates are enabled or you refresh rates manually, the app requests rates from open.er-api.com. Only the base currency code is sent; no device or financial records are transmitted.
-- **WebDAV sync**: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server. The optional v2 check can create missing folders along the path you select and retry a temporary test file if locked. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images under v2/. These objects are readable by the server. Use HTTPS. Older local and remote data are retained.
+- **WebDAV sync**: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server. The server check can create missing folders along the path you select and retry a temporary test file if locked. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images in a subfolder of the selected folder. These objects are readable by the server. Use HTTPS. Existing local and remote files are retained.
 
 No other network communication takes place.
 
@@ -56,7 +56,7 @@ The Financial Overview, Services and Data Sets pages can optionally show short s
 
 ## Data Backup
 
-The app provides a local backup feature. Backup files are stored on your device and include all your device data and cover images. The storage and management of backup files is entirely under your control.
+Backups stay on this device and are excluded from WebDAV sync. The first backup saves your records and referenced images. Later backups store changes and reuse existing images. Keep the entire backups folder together when moving your history.
 
 ## Changes to This Policy
 

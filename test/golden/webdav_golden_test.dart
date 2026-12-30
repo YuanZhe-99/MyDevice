@@ -9,6 +9,7 @@
 //   flutter test --dart-define=GOLDEN_RECORD=true test/golden/webdav_golden_test.dart  (record)
 import 'dart:convert';
 import 'dart:io';
+import 'package:myapps_data/myapps_data.dart' as shared;
 
 import 'package:archive/archive.dart';
 import 'package:my_device/features/network/services/network_storage.dart';
@@ -247,123 +248,130 @@ void main() {
   );
 
   // Keep the application's singleton write queue on one test clock across locales.
-  testWidgets(
-    'open v2 wizard and activate an isolated library for each locale',
-    (tester) async {
-      for (final locale in AppLocalizations.supportedLocales) {
-        final labels = await AppLocalizations.delegate.load(locale);
-        final sb = (await tester.runAsync(newSandbox))!;
-        addTearDown(() => sb.dir.delete(recursive: true));
-        try {
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = const Size(320, 780);
-          addTearDown(tester.view.reset);
-          await tester.runAsync(() => WebDAVService.saveConfig(_config()));
-          await zone(sb, () async {
-            await tester.pumpWidget(
-              MaterialApp(
-                locale: locale,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: const TextScaler.linear(1.6)),
-                  child: child!,
-                ),
-                home: const WebDAVConfigPage(),
+  testWidgets('open v2 wizard and activate an isolated library for each locale', (
+    tester,
+  ) async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final labels = await AppLocalizations.delegate.load(locale);
+      final sb = (await tester.runAsync(newSandbox))!;
+      addTearDown(() => sb.dir.delete(recursive: true));
+      try {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 780);
+        addTearDown(tester.view.reset);
+        await tester.runAsync(() => WebDAVService.saveConfig(_config()));
+        await zone(sb, () async {
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(1.6)),
+                child: child!,
               ),
-            );
-            Future<void> waitFor(Finder finder) async {
-              for (var i = 0; i < 300 && finder.evaluate().isEmpty; i++) {
-                await tester.runAsync(
-                  () => Future<void>.delayed(const Duration(milliseconds: 10)),
-                );
-                await tester.pump(const Duration(milliseconds: 40));
-              }
-              expect(
-                finder,
-                findsWidgets,
-                reason: tester
-                    .widgetList<Text>(find.byType(Text))
-                    .map((t) => t.data)
-                    .join(' '),
-              );
-              await tester.pump(const Duration(milliseconds: 450));
-            }
-
-            Future<void> press(String key) async {
-              final button = find.byKey(ValueKey(key));
-              await waitFor(button);
-              await tester.ensureVisible(button);
-              await tester.pump();
-              await tester.tap(button);
-              await tester.pump();
-            }
-
-            await press('replica-open');
-            expect(sb.recorder.exchanges, isEmpty);
-            sb.server.injectFault(
-              (method, path) => method == 'PUT' && path.contains('/v2/probe-'),
-              () => StreamedResponse(
-                Stream.value(utf8.encode('private response body')),
-                423,
-              ),
-            );
-            await press('replica-next');
-            await waitFor(
-              find.text(
-                '${labels.replicaCheck} · PUT · HTTP 423\n${labels.replicaLocked}',
-              ),
-            );
-            expect(find.textContaining('private response body'), findsNothing);
-            expect(sb.server.files, isEmpty);
-            expect(deviceWorkspace.state.value, isNull);
-            sb.server.clearFaults();
-            await press('replica-next');
-            await press('replica-local');
-            await waitFor(find.text(labels.replicaInitialize));
-            expect(
-              sb.server.files.containsKey(sb.remote('v2/ROOT.json')),
-              isFalse,
-            );
-            await press('replica-next');
-            await waitFor(find.text(labels.replicaReady));
-            expect(deviceWorkspace.state.value?.dataset, isNotNull);
-            final actions = find.byType(MyAppsWebDavSyncActions);
-            await tester.scrollUntilVisible(
-              actions,
-              240,
-              scrollable: find.byType(Scrollable).first,
-            );
-            await tester.pump();
-            expect(
-              tester.widget<MyAppsWebDavSyncActions>(actions).allowForce,
-              isFalse,
-            );
-            expect(find.text(labels.settingsWebDAVForceUpload), findsNothing);
-            expect(find.text(labels.settingsWebDAVForceDownload), findsNothing);
-            await tester.pumpWidget(const SizedBox.shrink());
-            await tester.pump(const Duration(seconds: 1));
-            expect(tester.takeException(), isNull);
-          });
-        } finally {
-          var closed = false;
-          final closing = deviceWorkspace.close().whenComplete(
-            () => closed = true,
+              home: const WebDAVConfigPage(),
+            ),
           );
-          for (var turn = 0; turn < 150 && !closed; turn++) {
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          Future<void> waitFor(Finder finder) async {
+            for (var i = 0; i < 300 && finder.evaluate().isEmpty; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 10)),
+              );
+              await tester.pump(const Duration(milliseconds: 40));
+            }
+            expect(
+              finder,
+              findsWidgets,
+              reason: tester
+                  .widgetList<Text>(find.byType(Text))
+                  .map((t) => t.data)
+                  .join(' '),
             );
-            await tester.pump(const Duration(milliseconds: 20));
+            await tester.pump(const Duration(milliseconds: 450));
           }
-          expect(closed, isTrue);
-          await closing;
+
+          Future<void> press(String key) async {
+            final button = find.byKey(ValueKey(key));
+            await waitFor(button);
+            await tester.ensureVisible(button);
+            await tester.pump();
+            await tester.tap(button);
+            await tester.pump();
+          }
+
+          await waitFor(find.byKey(const ValueKey('replica-open')));
+          expect(find.byType(MyAppsWebDavSyncActions), findsNothing);
+          expect(find.byType(shared.MyAppsWebDavAutoSync), findsNothing);
+          expect(
+            labels.replicaTitle,
+            isNot(matches(RegExp(r'v[12]|新版|旧版|舊版', caseSensitive: false))),
+          );
+          await press('replica-open');
+          expect(find.textContaining('/v2/'), findsNothing);
+          expect(sb.recorder.exchanges, isEmpty);
+          sb.server.injectFault(
+            (method, path) => method == 'PUT' && path.contains('/v2/probe-'),
+            () => StreamedResponse(
+              Stream.value(utf8.encode('private response body')),
+              423,
+            ),
+          );
+          await press('replica-next');
+          await waitFor(
+            find.text(
+              '${labels.replicaCheck} · PUT · HTTP 423\n${labels.replicaLocked}',
+            ),
+          );
+          expect(find.textContaining('private response body'), findsNothing);
+          expect(sb.server.files, isEmpty);
+          expect(deviceWorkspace.state.value, isNull);
+          sb.server.clearFaults();
+          await press('replica-next');
+          await press('replica-local');
+          await waitFor(find.text(labels.replicaInitialize));
+          expect(
+            sb.server.files.containsKey(sb.remote('v2/ROOT.json')),
+            isFalse,
+          );
+          await press('replica-next');
+          await waitFor(find.text(labels.replicaReady));
+          expect(deviceWorkspace.state.value?.dataset, isNotNull);
+          final actions = find.byType(MyAppsWebDavSyncActions);
+          await tester.scrollUntilVisible(
+            actions,
+            240,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pump();
+          expect(
+            tester.widget<MyAppsWebDavSyncActions>(actions).syncLabel,
+            labels.settingsWebDAVSyncNow,
+          );
+          expect(find.byIcon(Icons.upload), findsNothing);
+          expect(find.byIcon(Icons.download), findsNothing);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull);
+        });
+      } finally {
+        var closed = false;
+        final closing = deviceWorkspace.close().whenComplete(
+          () => closed = true,
+        );
+        for (var turn = 0; turn < 150 && !closed; turn++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
         }
+        expect(closed, isTrue);
+        await closing;
       }
-    },
-  );
+    }
+  });
 
   test(
     'v2 preserves device associations and all five module documents',
@@ -389,13 +397,10 @@ void main() {
       );
       final snapshot = await timeline.preview((await timeline.archive())!.id);
       final previous = BackupService.appDirProvider;
-      final oldFormat = BackupService.incremental;
       addTearDown(() {
         BackupService.appDirProvider = previous;
-        BackupService.incremental = oldFormat;
       });
       BackupService.appDirProvider = () async => dir;
-      BackupService.incremental = true;
       for (final entry in data.entries) {
         await File(p.join(dir.path, entry.key)).writeAsString(entry.value);
       }
@@ -425,11 +430,35 @@ void main() {
     },
   );
 
+  test(
+    'a saved connection cannot start file sync or overwrite either side',
+    () async {
+      final sb = await newSandbox();
+      addTearDown(() => sb.dir.delete(recursive: true));
+      final config = _config().copyWith(autoSync: true);
+      await WebDAVService.saveConfig(config);
+      await zone(sb, () async {
+        expect((await WebDAVService.sync(config)).success, isFalse);
+        expect((await WebDAVService.forceUpload(config)).success, isFalse);
+        expect((await WebDAVService.forceDownload(config)).success, isFalse);
+      });
+      expect(sb.recorder.exchanges, isEmpty);
+      expect(sb.server.files, isEmpty);
+    },
+  );
+
+  // Retain the file-engine transcripts independently of the application entry point.
+  final fileEngine = shared.WebDavSyncEngine(
+    storage: const DeviceStorageAdapter(),
+    modules: deviceModuleRegistry,
+    defaultRemotePath: deviceDefaultRemotePath,
+  );
+
   group('webdav sync request-sequence goldens', () {
     test('first sync (local data, empty remote)', () async {
       final sb = await newSandbox();
       await sb.writeLocalData(_dataSet());
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_first');
       expect(
@@ -474,6 +503,22 @@ void main() {
       sb.seedRemote(remote);
       await sb.writeBase(base);
 
+      // Recovery is offered only for an unresolved operation on this endpoint.
+      final module = deviceModuleRegistry.modules.first;
+      await const shared.SyncJournalStore().writePendingConflicts(
+        Directory(sb.appDir),
+        [
+          shared.PersistedPendingConflict(
+            moduleId: module.moduleId,
+            fileName: module.fileName,
+            conflictIds: const ['pending'],
+            localHash: 'local',
+            remoteHash: 'remote',
+            detectedAt: DateTime.utc(2026),
+          ),
+        ],
+      );
+      expect(await deviceWorkspace.needsRecovery(), isTrue);
       final syncResult = await zone(sb, () => WebDAVService.sync(_config()));
       expect(
         syncResult.pending,
@@ -494,6 +539,7 @@ void main() {
         ),
       );
       expect(fin, isTrue);
+      expect(await deviceWorkspace.needsRecovery(), isFalse);
       await expectGolden(sb, 'sync_conflict_finalize');
       expect(
         sb.server.readText(sb.remote('device_data.json')),
@@ -543,7 +589,7 @@ void main() {
       sb.seedRemote(remote);
       sb.server.seed(sb.remote('images/img_remote.jpg'), [9, 9, 9]);
       await sb.writeBase(local);
-      final result = await zone(sb, () => WebDAVService.sync(_config()));
+      final result = await zone(sb, () => fileEngine.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_image_add_both_sides');
       expect(sb.server.exists(sb.remote('images/img_local.jpg')), isTrue);

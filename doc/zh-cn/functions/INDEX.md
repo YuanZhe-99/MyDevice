@@ -1,25 +1,12 @@
 # MyDevice `lib/` 函数索引
 
 
-WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量不变，
+WebDAVConfigPage.build 将设置控件委托给 myapps_data，并提供本地化的设置失败处理建议。声明数量不变，
 应用操作回调留在此处。
 
 设置显示委托 myapps_ui，见 [shared-ui.md](../shared-ui.md)。
 
 资料条目现在描述公共导出和应用适配，实现归属见 [shared-ui.md](../shared-ui.md)。
-
-1.9.0 更新设备模型/编辑/详情/预设、网络模型/存储/详情、API 和 Markdown 输出。
-新增页面：
-
-| 源文件 | 页面 | 声明数 | Tier A |
-|---|---|---|---|
-| `lib/features/ai/services/ai_source_backend.dart` | [features/ai/services/ai_source_backend.md](features/ai/services/ai_source_backend.md) | 1 | 0 |
-| `lib/features/ai/widgets/ai_source_controls.dart` | [features/ai/widgets/ai_source_controls.md](features/ai/widgets/ai_source_controls.md) | 8 | 0 |
-| `lib/shared/services/webdav_privacy.dart` | [shared/services/webdav_privacy.md](shared/services/webdav_privacy.md) | 3 | 0 |
-| `lib/features/devices/widgets/hardware_entries_editor.dart` | [features/devices/widgets/hardware_entries_editor.md](features/devices/widgets/hardware_entries_editor.md) | 12 | 5 |
-| `lib/features/network/services/tailscale_csv.dart` | [features/network/services/tailscale_csv.md](features/network/services/tailscale_csv.md) | 4 | 4 |
-| `lib/features/network/views/network_config_page.dart` | [features/network/views/network_config_page.md](features/network/views/network_config_page.md) | 6 | 2 |
-| `lib/features/network/views/tailscale_import_page.dart` | [features/network/views/tailscale_import_page.md](features/network/views/tailscale_import_page.md) | 7 | 4 |
 
 这是 MyDevice 仓库 `lib/` 的手写 Function Explanation Layer 文档顶层索引。每行链接到 `doc/en-us/functions/` 下镜像 `lib/` 树（`.dart` 替换为 `.md`）的逐源文件页。
 
@@ -49,6 +36,9 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 | 源文件 | 页面 | 声明 | Tier A |
 |---|---|---|---|
+| `lib/features/ai/services/ai_source_backend.dart` | [features/ai/services/ai_source_backend.md](features/ai/services/ai_source_backend.md) | 1 | 0 |
+| `lib/features/ai/widgets/ai_source_controls.dart` | [features/ai/widgets/ai_source_controls.md](features/ai/widgets/ai_source_controls.md) | 8 | 0 |
+| `lib/shared/services/webdav_privacy.dart` | [shared/services/webdav_privacy.md](shared/services/webdav_privacy.md) | 3 | 0 |
 | `lib/main.dart` | [main.md](main.md) | 1 | 1 |
 
 ## app/
@@ -90,6 +80,16 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `lib/features/datasets/views/dataset_topology_page.dart` | [features/datasets/views/dataset_topology_page.md](features/datasets/views/dataset_topology_page.md) | 30 | 7 |
 
 ## features/devices/
+
+1.9.0 更新设备模型/编辑/详情/预设、网络模型/存储/详情、API 和 Markdown 输出。
+新增页面：
+
+| 源文件 | 页面 | 声明数 | Tier A |
+|---|---|---|---|
+| `lib/features/devices/widgets/hardware_entries_editor.dart` | [features/devices/widgets/hardware_entries_editor.md](features/devices/widgets/hardware_entries_editor.md) | 12 | 5 |
+| `lib/features/network/services/tailscale_csv.dart` | [features/network/services/tailscale_csv.md](features/network/services/tailscale_csv.md) | 4 | 4 |
+| `lib/features/network/views/network_config_page.dart` | [features/network/views/network_config_page.md](features/network/views/network_config_page.md) | 6 | 2 |
+| `lib/features/network/views/tailscale_import_page.dart` | [features/network/views/tailscale_import_page.md](features/network/views/tailscale_import_page.md) | 7 | 4 |
 
 | 源文件 | 页面 | 声明 | Tier A |
 |---|---|---|---|

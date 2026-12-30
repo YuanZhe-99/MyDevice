@@ -1,5 +1,7 @@
 # lib/features/settings/views/privacy_policy_page.dart
 
+四种语言的政策均说明了所选 WebDAV 服务器、v2 设置时补建目录及重试临时测试文件的行为。
+
 `PrivacyPolicyPage` 是以活动语言区域语言（英语、简体中文、繁体中文或日语，每个变体作为字面 Dart 字符串嵌入）显示应用隐私政策的静态设置子页。它无网络或存储访问；唯一逻辑是挑显示哪个嵌入字符串。从 [`settings_page.dart`](settings_page.md) 经"Privacy Policy"列表块压入。此政策文本描述的底层事实（仅本地存储、WebDAV 同步、芯片搜索/地图块/汇率的第三方网络访问）见 [平台说明](../../../../platform-notes.md) 和 [数据格式](../../../../data-formats.md)。
 
 **行数说明：** `grep -c 'Purpose:' privacy_policy_page.dart` 返回 **3**，与本文件 3 个真实声明精确匹配（三个都恰好坐在其文档化声明上方）。

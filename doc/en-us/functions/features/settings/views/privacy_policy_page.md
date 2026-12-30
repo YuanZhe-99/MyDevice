@@ -1,5 +1,7 @@
 # lib/features/settings/views/privacy_policy_page.dart
 
+The four policy translations describe the selected WebDAV server, folder creation and temporary test file retries during v2 setup.
+
 `PrivacyPolicyPage` is a static settings sub-page that displays the app's privacy policy in the
 active locale's language (English, Simplified Chinese, Traditional Chinese, or Japanese), each
 variant embedded as a literal Dart string. It has no network or storage access; the only logic is

@@ -1,5 +1,9 @@
 # Version history
 
+## 1.11.5 — Nextcloud WebDAV v2 fix (2026-12-30)
+
+[Check server](sync.md) handles temporary Nextcloud locks and missing parent folders in custom paths. Setup and sync allow time for Nextcloud to issue a new ETag before replacing a file. Failures show the step, HTTP status when available and what to check. Retry with the original folder. Existing libraries and local files stay in place.
+
 ## 1.11.4 — Optional WebDAV v2 incremental sync (2026-12-30)
 
 Use [WebDAV settings](sync.md) to check the server, choose an initial source or review differences before joining an existing library. Activated devices use SQLite and retain pending changes across restarts. Backup, restore and ZIP transfer follow the active library. Existing installations switch only on confirmation.

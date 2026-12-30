@@ -2,6 +2,8 @@
 
 With WebDAV v2 enabled, `MyAppsReplicaPanel` checks server conditions, previews initialization or joining and presents persistent conflict decisions. File force actions disappear after activation.
 
+`build` passes localized `ReplicaErrorLabels` for the setup step, including temporary locks, invalid paths, quota, connection and server failures. Only the method and status appear alongside the recovery advice.
+
 MyApps-DATA renders connection fields and save/test, manual/force sync, automatic
 sync and disconnect controls. Controllers, validation, confirmations, conflict
 resolution and operation callbacks stay here. No credential or wire format changes.

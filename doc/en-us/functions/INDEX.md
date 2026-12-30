@@ -1,7 +1,7 @@
 # MyDevice `lib/` Function Index
 
 
-WebDAVConfigPage.build delegates generic settings controls to myapps_data.
+WebDAVConfigPage.build delegates settings controls to myapps_data and supplies localized setup error advice.
 Its declarations are unchanged; application operation callbacks remain here.
 
 Settings rendering delegates to myapps_ui; see [shared-ui.md](../shared-ui.md).

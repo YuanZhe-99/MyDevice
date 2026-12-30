@@ -1,5 +1,9 @@
 # lib/features/settings/views/backup_page.dart
 
+`MyAppsBackupTimeline` groups recovery points by local date. The app retains the format preference and all confirmation callbacks.
+
+The format switch saves `BackupService.incremental`. The history displays legacy bundles and timeline points together.
+
 MyAppsBackupSettings from DATA owns daily-backup and retention presentation.
 The page retains preference persistence, backup operations and restore safeguards.
 
@@ -14,9 +18,7 @@ the safety-critical path in this file — it interacts directly with WebDAV auto
 deduplication, and restore-validation model this page's flows sit on top of, and
 [WebDAV Sync](../../../../sync.md) for the sync semantics `_handlePostRestoreSync` triggers.
 
-**Row-count note:** `grep -c 'Purpose:' backup_page.dart` returns **16**, matching this file's 16
-real declarations exactly — every block sits directly above the declaration it documents; there
-are no misattached blocks and no undocumented tail declarations in this file.
+The declaration table covers 15 entries. The module list scrolls and requires a selection. The second dialog shows the selected time and explains that automatic sync pauses.
 
 ## Declarations
 
@@ -33,7 +35,6 @@ are no misattached blocks and no undocumented tail declarations in this file.
 | [`_toggleAutoBackup`](#_toggleautobackup) | method (`_BackupPageState`) | A | Persist the auto-backup enabled flag. |
 | [`_setRetention`](#_setretention) | method (`_BackupPageState`) | A | Persist the backup retention-days setting. |
 | `build` | method (widget) | B | Render the info card, settings section, create-backup tile, and backup history list, in a column capped at `formMaxWidth` and centred. |
-| `_buildSection` | method (widget helper) | B | Render one titled settings section. |
 | `_RestoreModuleDialog` (constructor) | constructor | B | Store the list of modules available to restore from a bundle. |
 | `createState` (`_RestoreModuleDialog`) | method (`_RestoreModuleDialog`) | B | Create the dialog's mutable state object. |
 | `initState` (`_RestoreModuleDialogState`) | method (widget lifecycle) | B | Seed the selected-modules set to "all modules" by default. |

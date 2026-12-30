@@ -81,6 +81,25 @@ class DeviceStorageAdapter implements StorageAdapter {
 /// Default remote WebDAV directory for MyDevice.
 const deviceDefaultRemotePath = '/MyDevice';
 
+/// Collection identity for conversion, including composite network membership.
+const deviceReplicaLayout = <String, Map<String, List<String>>>{
+  deviceModuleId: {
+    'devices': ['id'],
+  },
+  'networks': {
+    'networks': ['id'],
+    'assignments': ['networkId', 'deviceId'],
+  },
+  'datasets': {
+    'datasets': ['id'],
+  },
+  'services': {
+    'services': ['id'],
+    'routes': ['id'],
+  },
+  profileModuleId: {},
+};
+
 /// Archive name prefix for ZIP exports.
 const deviceArchiveNamePrefix = 'mydevice_export_';
 
@@ -405,3 +424,9 @@ final ModuleRegistry deviceModuleRegistry = ModuleRegistry([
   buildServicesModule(),
   buildProfileModule(),
 ]);
+
+/// Explicit converter preserving composite identities in an isolated candidate.
+final deviceReplicaMigration = ReplicaMigration(
+  deviceModuleRegistry,
+  deviceReplicaLayout,
+);

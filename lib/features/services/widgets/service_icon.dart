@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Purpose: Map a stored service icon name to its Material icon.
 /// Inputs: `icon` — the `ServiceNode.icon` or template icon name.

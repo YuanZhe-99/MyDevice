@@ -5,7 +5,7 @@ MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自�
 
 `WebDAVConfigPage` 是 WebDAV 同步设置页：它编辑/保存 `WebDAVConfig`、测试连接，并经 [`WebDAVService`](../services/webdav_service.md) 驱动每个前台同步操作（手动同步、强制上传、强制下载、冲突解决），经 [`AutoSyncService`](../services/auto_sync_service.md) 报告结果并在传输在途时持有 [`SyncWakeLock`](../services/sync_wake_lock.md)。这是 [WebDAV 同步](../../../sync.md)（9 步流程、手动-vs-自动同步语义、唤醒锁和强制上传/下载）端到端描述、[同步演练](../../../examples/sync-walkthrough.md) 具体走查的页面。嵌套 `_ConflictDialog` 是 [三方合并](../../../algorithms/three-way-merge.md) 冲突输出的 UI 半边——每个 `RecordConflict` 一个对话框，由 `_resolveConflicts` 顺序显示。
 
-**行数说明：** `grep -c 'Purpose:' webdav_config_page.dart` 返回 **23**，与本文件 23 个真实声明精确匹配——每个块都恰好坐在其文档化声明上方；本文件无错附块、无未文档化声明。
+下表记录 22 个声明。窄屏下预设按钮可换行，测试连接与保存按钮纵向排列。
 
 ## 声明
 
@@ -29,7 +29,6 @@ MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自�
 | [`_resolveConflicts`](#_resolveconflicts) | 方法（`_WebDAVConfigPageState`） | A | 每个挂起冲突显示一个对话框，然后上传解决数据。 |
 | [`_disconnect`](#_disconnect) | 方法（`_WebDAVConfigPageState`） | A | 删除保存 WebDAV 配置并清除表单。 |
 | `_fillNextcloud` | 方法（`_WebDAVConfigPageState`） | B | 用 Nextcloud WebDAV URL/路径预设填充表单。 |
-| [`_syncStatusText`](#_syncstatustext) | 方法（`_WebDAVConfigPageState`） | A | 构建显示用短同步健康摘要。 |
 | `build` | 方法（组件） | B | 渲染配置表单、同步状态卡片、进度条和同步/强制/断开操作，放在封顶 `formMaxWidth` 并居中的一列里。 |
 | `_ConflictDialog`（构造函数） | 构造函数 | B | 存储要显示的冲突。 |
 | [`_modifiedAtOf`](#_modifiedatof) | 方法（`_ConflictDialog`，静态） | A | 从动态冲突记录提取显示就绪 `modifiedAt` 时间戳（如有）。 |
@@ -171,16 +170,9 @@ MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自�
 - **用法：** `build` 中"断开"按钮的 `onPressed: _disconnect`（`lib/shared/views/webdav_config_page.dart`，第 683 行）。
 - **备注：** 这不碰本地数据文件或 `.sync_base/` 快照——只移除 WebDAV 连接配置，因此稍后重新添加相同服务器以新鲜（不存在）基础快照恢复，而非从中途同步状态恢复。
 
-### `String? _syncStatusText(AppLocalizations l10n)` <a id="_syncstatustext"></a>
-- **种类：** `_WebDAVConfigPageState` 的方法
-- **来源：** `lib/shared/views/webdav_config_page.dart`（第 483 行）
-- **用途：** 产生短同步健康摘要卡片文本，尚无可报告时 `null`。
-- **输入：** `l10n`。
-- **返回：** `String?`。
-- **副作用：** 无（只读 `AutoSyncService.instance` 字段）。
-- **算法：** 与 [`settings_page.dart`](../../features/settings/views/settings_page.md#_webdavstatustext) 的 `_webDavStatusText` 相同逻辑：`lastError` 已设时返回冲突或失败风格行；否则 `lastSuccessAt` 已设时返回上次成功行；否则返回 `null`。
-- **用法：** `build` 中 `final syncStatus = _syncStatusText(l10n);`（`lib/shared/views/webdav_config_page.dart`，第 505 行），`_isConfigured` 为 true 且此返回非 null 时显示在同步进度指示器上方着色 `Card` 中。
-- **备注：** 无。
+### 同步状态 <a id="_syncstatustext"></a>
+
+`MyAppsWebDavStatus` 读取 `AutoSyncService.instance.status`，优先展示冲突、尚未确认的上传和待同步修改，保留上次成功时间。自动同步开启且未暂停时还会显示下次重试的本机时间。
 
 ### `static String? _modifiedAtOf(dynamic record)` <a id="_modifiedatof"></a>
 - **种类：** `_ConflictDialog` 的静态方法

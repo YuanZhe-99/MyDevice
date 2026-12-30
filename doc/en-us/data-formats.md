@@ -1,5 +1,7 @@
 # Data Formats
 
+`incrementalBackupEnabled` in `storage_config.json` defaults to false. It controls the format of future local backups. Independent `backups/timeline-v3/` manifests, segments and images stay on this device.
+
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 
 This page documents every persisted model, the `extraJson` unknown-field preservation

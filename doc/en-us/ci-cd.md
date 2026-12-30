@@ -17,7 +17,7 @@ in CI, so the default `GITHUB_TOKEN` is sufficient.
 | Job | Runner | Output | Notes |
 | --- | --- | --- | --- |
 | `android` | `ubuntu-latest` | APK (full) + AAB (store) | Java 17, optional signing secrets |
-| `windows-x64` | `windows-latest` | Inno x64 installer | Stable Flutter `3.44.2`, `iscc installer.iss` |
+| `windows-x64` | `windows-latest` | Inno x64 installer | Stable Flutter `3.50.4`, `iscc installer.iss` |
 | `windows-arm64` | `windows-11-arm` | Inno ARM64 installer | Flutter stable tag cloned from git for the ARM64 engine, `iscc /DARM64 installer.iss` |
 | `ios` | `macos-latest` | Sideload IPA | Release, no codesign; FoundationModels weak-link check |
 | `macos` | `macos-latest` | DMG | Uses `create-dmg`; FoundationModels weak-link check |

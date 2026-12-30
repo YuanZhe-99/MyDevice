@@ -1,11 +1,15 @@
 # lib/features/settings/views/backup_page.dart
 
+历史列表由 `MyAppsBackupTimeline` 按日期分组，格式切换和恢复操作仍由当前应用执行。
+
+格式开关保存 `BackupService.incremental`。历史列表同时显示旧备份包和时间线恢复点。
+
 DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保留偏好持久化、
 备份操作和恢复守卫。
 
 `BackupPage` 是本地备份的设置子页：它经 [`BackupService`](../../../shared/services/backup_service.md) 列出既有 `backups/backup_*.json` 捆绑、让用户创建新备份、切换自动备份和保留，并恢复或删除既有。恢复是本文件安全关键路径——它经 [`WebDAVService`](../../../shared/services/webdav_service.md) 和 [`AutoSyncService`](../../../shared/services/auto_sync_service.md) 直接与 WebDAV 自动同步交互，并在 [`SyncWakeLock`](../../../shared/services/sync_wake_lock.md) 下强制上传。本页流程所坐的完整备份格式、去重和恢复验证模型见 [备份、恢复与导出](../../../../backup-restore.md)，`_handlePostRestoreSync` 触发的同步语义见 [WebDAV 同步](../../../../sync.md)。
 
-**行数说明：** `grep -c 'Purpose:' backup_page.dart` 返回 **16**，与本文件 16 个真实声明精确匹配——每个块都恰好坐在其文档化声明上方；本文件无错附块、无未文档化尾部声明。
+下表记录 15 个声明。恢复模块列表可滚动。至少选中一项后才能继续，第二步再次显示所选时间和暂停自动同步的提示。
 
 ## 声明
 
@@ -22,7 +26,6 @@ DATA 的 MyAppsBackupSettings 管理每日备份和保留期呈现。页面保�
 | [`_toggleAutoBackup`](#_toggleautobackup) | 方法（`_BackupPageState`） | A | 持久化自动备份启用标志。 |
 | [`_setRetention`](#_setretention) | 方法（`_BackupPageState`） | A | 持久化备份保留天数设置。 |
 | `build` | 方法（组件） | B | 渲染信息卡片、设置小节、创建备份块和备份历史列表，放在封顶 `formMaxWidth` 并居中的一列里。 |
-| `_buildSection` | 方法（组件辅助） | B | 渲染一个带标题的设置小节。 |
 | `_RestoreModuleDialog`（构造函数） | 构造函数 | B | 存储可从捆绑恢复的模块列表。 |
 | `createState`（`_RestoreModuleDialog`） | 方法（`_RestoreModuleDialog`） | B | 创建对话框可变状态对象。 |
 | `initState`（`_RestoreModuleDialogState`） | 方法（组件生命周期） | B | 默认把所选模块集合播种为"全部模块"。 |

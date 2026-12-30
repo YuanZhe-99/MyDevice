@@ -13,6 +13,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:myapps_data/myapps_data.dart' as shared;
 
+import '../../app/data_modules.dart';
 import 'backup_service.dart';
 import 'webdav_service.dart';
 import 'webdav_privacy.dart';
@@ -29,6 +30,7 @@ class AutoSyncService {
 
   /// Shared scheduler wired to MyDevice's trigger topology.
   late final shared.AutoSyncScheduler _scheduler = shared.AutoSyncScheduler(
+    storage: const DeviceStorageAdapter(),
     isAutoSyncActive: () async {
       final config = await WebDAVService.loadConfig();
       return config != null &&
@@ -40,15 +42,10 @@ class AutoSyncService {
       final config = await WebDAVService.loadConfig();
       // The gate above already ran; a config that vanished in between simply
       // reports failure rather than throwing.
-      if (config == null) {
+      if (config == null || !config.isConfigured || !config.autoSync) {
         return const shared.AutoSyncResult(success: false);
       }
-      final result = await WebDAVService.sync(config);
-      return shared.AutoSyncResult(
-        success: result.success,
-        hasConflicts: result.hasConflicts,
-        error: result.error,
-      );
+      return WebDAVService.sync(config);
     },
     consumeLocalDataChanged: WebDAVService.consumeLocalDataChanged,
     // The periodic timer also runs the daily auto-backup check so a desktop
@@ -57,6 +54,13 @@ class AutoSyncService {
     onPeriodicTick: BackupService.runAutoBackupIfNeeded,
     onResume: BackupService.runAutoBackupIfNeeded,
   );
+
+  /// Purpose: Present pending changes, warnings and retry information together.
+  /// Inputs: None.
+  /// Returns: A detached summary of the latest scheduler state.
+  /// Side effects: None.
+  /// Notes: Excludes raw transport and diagnostic text.
+  shared.WebDavStatusSnapshot get status => shared.webDavStatusOf(_scheduler);
 
   /// Purpose: Return the last successful sync time recorded by this service.
   /// Inputs: None.
@@ -122,13 +126,8 @@ class AutoSyncService {
   /// Returns: None.
   /// Side effects: Updates sync status and notifies listeners.
   /// Notes: Manual sync pages call this so status banners clear after success.
-  void recordSyncResult(SyncResult result) => _scheduler.recordSyncResult(
-    shared.AutoSyncResult(
-      success: result.success,
-      hasConflicts: result.hasConflicts,
-      error: result.error,
-    ),
-  );
+  void recordSyncResult(SyncResult result) =>
+      _scheduler.recordSyncResult(result);
 
   /// Purpose: Notify UI reload listeners after a manual sync or force
   /// operation wrote local data files.

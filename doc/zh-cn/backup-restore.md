@@ -9,6 +9,14 @@ Markdown 包含全部 GPU/屏幕、类型/角色、刷新率和备注；EasyTier
 
 本页覆盖 `lib/shared/services/backup_service.dart`（本地备份/恢复）和 `lib/shared/services/import_export_service.dart`（ZIP 和 Markdown 导出/导入）。用于验证恢复数据的模型 `fromJson` 解析器见 [数据格式](data-formats.md)，恢复为何与自动同步交互见 [WebDAV 同步](sync.md)。
 
+## 增量恢复点
+
+页面顶部显示最近一次可用备份。时间线按本机日期分组。两种格式共存时可按全量或增量筛选。使用条目右侧的菜单恢复或删除备份。恢复确认显示所选时间并提醒自动同步会暂停。新建的恢复前保护点带有盾牌标记。
+
+在备份页面开启**增量备份**后，新的手动和每日备份使用格式 3。首次保存注册模块和引用的图片，之后记录变化并复用已有图片。数据未变时复用最新恢复点。列表显示本次数据段与清单的大小。请完整保留 `backups/timeline-v3/` 文件夹。此目录不进入 WebDAV 或 ZIP。
+
+切换开关后仍可选择两种格式。恢复时校验依赖链，覆盖前保护当前模块。图片仍可单独选择恢复。目前使用文件存储，创建恢复点仍需读取每个模块。
+
 ## 备份格式 v2
 
 每个 `backups/backup_*.json` 捆绑（`_backupFormat: 2`）存储：

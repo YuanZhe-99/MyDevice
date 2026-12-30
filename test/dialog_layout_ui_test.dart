@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_device/features/devices/views/chip_search_dialog.dart';
 import 'package:my_device/features/devices/views/device_search_dialog.dart';

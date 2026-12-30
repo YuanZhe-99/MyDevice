@@ -1,5 +1,8 @@
 # lib/shared/services/webdav_service.dart
 
+`SyncResult` extends `AutoSyncResult`. Manual and scheduled attempts pass the same retry delay,
+error category, uncertain-write flag and warnings to the scheduler while preserving typed conflicts.
+
 **Facade over the shared engine.** The WebDAV transport, upload-lock lifecycle, merge pipeline,
 `.sync_base` snapshots, and referenced-image sync moved to the `myapps_data` package
 (`lib/src/webdav/sync_engine.dart` and friends). This file kept every public name and signature, so

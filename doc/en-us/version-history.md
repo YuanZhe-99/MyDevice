@@ -1,5 +1,9 @@
 # Version history
 
+## 1.11.3 — Local recovery points and sync status (2026-12-29)
+
+Optional incremental backups preserve device, network, dataset, service and profile changes with referenced images. History groups entries by day and supports filtering by format. Recovery points created before restoring data have a separate label. Keep the entire `backups/timeline-v3/` folder when moving backups. Existing backups and separate image selection remain available. The WebDAV page shows pending edits, uncertain uploads and retries while retaining the existing sync protocol and configured path.
+
 ## 1.11.2 — Auto-sync stability and crash recovery (2026-12-13)
 
 Bump `packages/myapps_data` to v1.2.0 to harden WebDAV automatic synchronization without changing

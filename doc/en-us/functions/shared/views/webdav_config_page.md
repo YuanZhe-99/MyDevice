@@ -15,9 +15,7 @@ semantics, wake lock, and force upload/download) and walked through concretely i
 half of [Three-Way Merge](../../../algorithms/three-way-merge.md)'s conflict output — one dialog
 per `RecordConflict`, shown in sequence by `_resolveConflicts`.
 
-**Row-count note:** `grep -c 'Purpose:' webdav_config_page.dart` returns **23**, matching this
-file's 23 real declarations exactly — every block sits directly above the declaration it
-documents; there are no misattached blocks and no undocumented declarations in this file.
+The declaration table covers 22 entries. In narrow panes the preset label can wrap and the connection actions stack vertically.
 
 ## Declarations
 
@@ -41,7 +39,6 @@ documents; there are no misattached blocks and no undocumented declarations in t
 | [`_resolveConflicts`](#_resolveconflicts) | method (`_WebDAVConfigPageState`) | A | Show one dialog per pending conflict, then upload the resolved data. |
 | [`_disconnect`](#_disconnect) | method (`_WebDAVConfigPageState`) | A | Delete the saved WebDAV config and clear the form. |
 | `_fillNextcloud` | method (`_WebDAVConfigPageState`) | B | Fill the form with Nextcloud WebDAV URL/path presets. |
-| [`_syncStatusText`](#_syncstatustext) | method (`_WebDAVConfigPageState`) | A | Build a short sync health summary for display. |
 | `build` | method (widget) | B | Render the config form, sync-status card, progress bar, and sync/force/disconnect actions, in a column capped at `formMaxWidth` and centred. |
 | `_ConflictDialog` (constructor) | constructor | B | Store the conflict to display. |
 | [`_modifiedAtOf`](#_modifiedatof) | method (`_ConflictDialog`, static) | A | Extract a display-ready `modifiedAt` timestamp from a dynamic conflict record, if it has one. |
@@ -273,22 +270,9 @@ documents; there are no misattached blocks and no undocumented declarations in t
   WebDAV connection config, so re-adding the same server later resumes with a fresh (non-existent)
   base snapshot rather than resuming mid-sync state.
 
-### `String? _syncStatusText(AppLocalizations l10n)` <a id="_syncstatustext"></a>
-- **Kind:** method of `_WebDAVConfigPageState`
-- **Source:** `lib/shared/views/webdav_config_page.dart` (line 483)
-- **Purpose:** Produce a short sync health summary card's text, or `null` if there's nothing to
-  report yet.
-- **Inputs:** `l10n`.
-- **Returns:** `String?`.
-- **Side effects:** None (reads `AutoSyncService.instance` fields only).
-- **Algorithm:** Identical logic to `_webDavStatusText` in
-  [`settings_page.dart`](../../features/settings/views/settings_page.md#_webdavstatustext): if
-  `lastError` is set, returns a conflict- or failure-flavored line; else if `lastSuccessAt` is set,
-  returns a last-success line; else returns `null`.
-- **Usage:** `final syncStatus = _syncStatusText(l10n);` in `build`
-  (`lib/shared/views/webdav_config_page.dart`, line 505), shown in a colored `Card` above the sync
-  progress indicator whenever `_isConfigured` is true and this returns non-null.
-- **Notes:** None.
+### Sync status <a id="_syncstatustext"></a>
+
+`MyAppsWebDavStatus` reads `AutoSyncService.instance.status`. It prioritizes conflicts, uncertain uploads and pending edits while retaining the last successful time. A future retry is shown in local time when automatic sync is enabled and authorized.
 
 ### `static String? _modifiedAtOf(dynamic record)` <a id="_modifiedatof"></a>
 - **Kind:** static method of `_ConflictDialog`

@@ -13,6 +13,14 @@ This page covers `lib/shared/services/backup_service.dart` (local backup/restore
 [Data Formats](data-formats.md) for the model `fromJson` parsers used to validate
 restored data, and [WebDAV Sync](sync.md) for why restoring interacts with auto-sync.
 
+## Incremental recovery points
+
+The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.
+
+Enable **Incremental backup** on the backup page to use format 3 for new manual and daily backups. The first point captures registered modules and referenced images. Subsequent points store changed records and reuse existing images. Unchanged data reuses the latest point. The size shown covers the new segment and manifest. Keep the entire `backups/timeline-v3/` folder together. It stays out of WebDAV and ZIP transfers.
+
+Both formats remain selectable after changing the switch. Restoration validates the chain and protects the current modules before replacement. Image restoration remains separately selectable. The live file store still requires reading each module during capture.
+
 ## Backup format v2
 
 Each `backups/backup_*.json` bundle (`_backupFormat: 2`) stores:

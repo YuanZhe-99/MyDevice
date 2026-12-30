@@ -17,6 +17,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:my_device/shared/services/backup_service.dart';
+import 'package:my_device/app/data_modules.dart';
+import 'package:myapps_data/myapps_data.dart' show Replica, ReplicaTimeline;
 import 'package:my_device/shared/services/import_export_service.dart';
 import 'package:my_device/shared/services/webdav_service.dart';
 import 'package:my_device/shared/services/webdav_privacy.dart';
@@ -25,8 +27,7 @@ import '../../packages/myapps_data/test/golden/fake_webdav_server.dart';
 import '../../packages/myapps_data/test/golden/request_recorder.dart';
 
 /// Whether to rewrite goldens instead of verifying them.
-const bool _record =
-    bool.fromEnvironment('GOLDEN_RECORD', defaultValue: false);
+const bool _record = bool.fromEnvironment('GOLDEN_RECORD', defaultValue: false);
 
 /// Fake application-documents provider (pattern from existing app tests).
 class _FakePathProvider extends PathProviderPlatform {
@@ -38,11 +39,11 @@ class _FakePathProvider extends PathProviderPlatform {
 
 /// Fixed WebDAV config pointing at the fake server.
 WebDAVConfig _config() => const WebDAVConfig(
-      serverUrl: 'https://golden.test/dav/files/u',
-      username: 'u',
-      password: 'p',
-      remotePath: '/MyDevice',
-    );
+  serverUrl: 'https://golden.test/dav/files/u',
+  username: 'u',
+  password: 'p',
+  remotePath: '/MyDevice',
+);
 
 /// A full set of valid per-module data payloads. [overrides] replaces a module.
 Map<String, String> _dataSet({Map<String, String>? overrides}) {
@@ -55,20 +56,20 @@ Map<String, String> _dataSet({Map<String, String>? overrides}) {
           'name': 'Test Device',
           'category': 'other',
           'modifiedAt': ts,
-        }
+        },
       ],
     }),
     'network_data.json': const JsonEncoder.withIndent('  ').convert({
       'networks': [
-        {'id': 'net-1', 'name': 'LAN', 'type': 'lan', 'modifiedAt': ts}
+        {'id': 'net-1', 'name': 'LAN', 'type': 'lan', 'modifiedAt': ts},
       ],
       'assignments': [
-        {'networkId': 'net-1', 'deviceId': 'dev-1'}
+        {'networkId': 'net-1', 'deviceId': 'dev-1'},
       ],
     }),
     'dataset_data.json': const JsonEncoder.withIndent('  ').convert({
       'datasets': [
-        {'id': 'ds-1', 'name': 'Dataset', 'modifiedAt': ts}
+        {'id': 'ds-1', 'name': 'Dataset', 'modifiedAt': ts},
       ],
     }),
     'service_data.json': const JsonEncoder.withIndent('  ').convert({
@@ -78,7 +79,7 @@ Map<String, String> _dataSet({Map<String, String>? overrides}) {
           'deviceId': 'dev-1',
           'name': 'Service',
           'modifiedAt': ts,
-        }
+        },
       ],
       'routes': [
         {
@@ -86,7 +87,7 @@ Map<String, String> _dataSet({Map<String, String>? overrides}) {
           'name': 'Route',
           'sourceServiceId': 'svc-1',
           'modifiedAt': ts,
-        }
+        },
       ],
     }),
   };
@@ -138,8 +139,7 @@ class _Sandbox {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final goldensDir =
-      Directory(p.join('test', 'golden', 'goldens', 'mydevice'));
+  final goldensDir = Directory(p.join('test', 'golden', 'goldens', 'mydevice'));
 
   Future<_Sandbox> newSandbox() async {
     final dir = await Directory.systemTemp.createTemp('mydevice_golden_');
@@ -152,13 +152,75 @@ void main() {
 
   Future<void> expectGolden(_Sandbox sb, String name) async {
     final file = File(p.join(goldensDir.path, '$name.txt'));
-    final mismatch =
-        await GoldenMatcher(file, record: _record).check(sb.transcript());
+    final mismatch = await GoldenMatcher(
+      file,
+      record: _record,
+    ).check(sb.transcript());
     expect(mismatch, isNull, reason: 'golden "$name" mismatch:\n$mismatch');
   }
 
   Future<T> zone<T>(_Sandbox sb, Future<T> Function() body) =>
       runWithClient(body, () => sb.recorder);
+
+  test(
+    'v2 preserves device associations and all five module documents',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('device-replica-');
+      addTearDown(() => dir.delete(recursive: true));
+      final db = await Replica.open(
+        Directory(p.join(dir.path, 'live')),
+        appId: 'mydevice',
+      );
+      addTearDown(db.close);
+      final data = _dataSet(
+        overrides: {profileFileName: '{"displayName":"Example"}'},
+      );
+      await deviceReplicaMigration.importInto(
+        db,
+        readModule: (name) async => data[name],
+        readImage: (_) async => throw StateError('Unexpected image'),
+      );
+      final timeline = ReplicaTimeline(
+        db,
+        Directory(p.join(dir.path, 'archive')),
+      );
+      final snapshot = await timeline.preview((await timeline.archive())!.id);
+      final previous = BackupService.appDirProvider;
+      final oldFormat = BackupService.incremental;
+      addTearDown(() {
+        BackupService.appDirProvider = previous;
+        BackupService.incremental = oldFormat;
+      });
+      BackupService.appDirProvider = () async => dir;
+      BackupService.incremental = true;
+      for (final entry in data.entries) {
+        await File(p.join(dir.path, entry.key)).writeAsString(entry.value);
+      }
+      final item = (await BackupService.createBackup())!;
+      expect(await BackupService.getBackupModules(item), hasLength(5));
+      expect(
+        (await BackupService.listBackups()).single.changedRecords,
+        isNotNull,
+      );
+      expect((await BackupService.restoreBackup(item)).ok, isTrue);
+      expect(
+        snapshot.rows.containsKey((
+          module: 'networks',
+          id: '["assignments","net-1","dev-1"]',
+        )),
+        isTrue,
+      );
+      for (final module in deviceModuleRegistry.modules) {
+        expect(
+          jsonDecode(
+            deviceReplicaMigration.document(module.moduleId, snapshot.rows)!,
+          ),
+          jsonDecode(data[module.fileName]!),
+          reason: module.moduleId,
+        );
+      }
+    },
+  );
 
   group('webdav sync request-sequence goldens', () {
     test('first sync (local data, empty remote)', () async {
@@ -167,58 +229,73 @@ void main() {
       final result = await zone(sb, () => WebDAVService.sync(_config()));
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_first');
-      expect(sb.server.readText(sb.remote('device_data.json')),
-          contains('Test Device'));
+      expect(
+        sb.server.readText(sb.remote('device_data.json')),
+        contains('Test Device'),
+      );
       await sb.dir.delete(recursive: true);
     });
 
     test('true conflict then finalize', () async {
       final sb = await newSandbox();
       final base = _dataSet();
-      final local = _dataSet(overrides: {
-        'device_data.json': const JsonEncoder.withIndent('  ').convert({
-          'devices': [
-            {
-              'id': 'dev-1',
-              'name': 'Local Name',
-              'category': 'other',
-              'modifiedAt': '2026-01-05T00:00:00.000Z',
-            }
-          ],
-        }),
-      });
-      final remote = _dataSet(overrides: {
-        'device_data.json': const JsonEncoder.withIndent('  ').convert({
-          'devices': [
-            {
-              'id': 'dev-1',
-              'name': 'Remote Name',
-              'category': 'other',
-              'modifiedAt': '2026-01-06T00:00:00.000Z',
-            }
-          ],
-        }),
-      });
+      final local = _dataSet(
+        overrides: {
+          'device_data.json': const JsonEncoder.withIndent('  ').convert({
+            'devices': [
+              {
+                'id': 'dev-1',
+                'name': 'Local Name',
+                'category': 'other',
+                'modifiedAt': '2026-01-05T00:00:00.000Z',
+              },
+            ],
+          }),
+        },
+      );
+      final remote = _dataSet(
+        overrides: {
+          'device_data.json': const JsonEncoder.withIndent('  ').convert({
+            'devices': [
+              {
+                'id': 'dev-1',
+                'name': 'Remote Name',
+                'category': 'other',
+                'modifiedAt': '2026-01-06T00:00:00.000Z',
+              },
+            ],
+          }),
+        },
+      );
       await sb.writeLocalData(local);
       sb.seedRemote(remote);
       await sb.writeBase(base);
 
       final syncResult = await zone(sb, () => WebDAVService.sync(_config()));
-      expect(syncResult.pending, isNotNull,
-          reason: 'both-changed-different must conflict');
+      expect(
+        syncResult.pending,
+        isNotNull,
+        reason: 'both-changed-different must conflict',
+      );
 
       // Resolve: choose the remote record for each conflict id.
       final resolutions = <String, dynamic>{
         for (final c in syncResult.pending!.allConflicts) c.id: c.remoteRecord,
       };
       final fin = await zone(
-          sb,
-          () => WebDAVService.finalizePendingSync(
-              _config(), syncResult.pending!, resolutions));
+        sb,
+        () => WebDAVService.finalizePendingSync(
+          _config(),
+          syncResult.pending!,
+          resolutions,
+        ),
+      );
       expect(fin, isTrue);
       await expectGolden(sb, 'sync_conflict_finalize');
-      expect(sb.server.readText(sb.remote('device_data.json')),
-          contains('Remote Name'));
+      expect(
+        sb.server.readText(sb.remote('device_data.json')),
+        contains('Remote Name'),
+      );
       await sb.dir.delete(recursive: true);
     });
 
@@ -226,32 +303,36 @@ void main() {
       final sb = await newSandbox();
       // Local device references img_local.jpg; remote device references
       // img_remote.jpg.
-      final local = _dataSet(overrides: {
-        'device_data.json': const JsonEncoder.withIndent('  ').convert({
-          'devices': [
-            {
-              'id': 'dev-1',
-              'name': 'Test Device',
-              'category': 'other',
-              'imagePath': 'img_local.jpg',
-              'modifiedAt': '2026-01-02T00:00:00.000Z',
-            }
-          ],
-        }),
-      });
-      final remote = _dataSet(overrides: {
-        'device_data.json': const JsonEncoder.withIndent('  ').convert({
-          'devices': [
-            {
-              'id': 'dev-1',
-              'name': 'Test Device',
-              'category': 'other',
-              'imagePath': 'img_remote.jpg',
-              'modifiedAt': '2026-01-02T00:00:00.000Z',
-            }
-          ],
-        }),
-      });
+      final local = _dataSet(
+        overrides: {
+          'device_data.json': const JsonEncoder.withIndent('  ').convert({
+            'devices': [
+              {
+                'id': 'dev-1',
+                'name': 'Test Device',
+                'category': 'other',
+                'imagePath': 'img_local.jpg',
+                'modifiedAt': '2026-01-02T00:00:00.000Z',
+              },
+            ],
+          }),
+        },
+      );
+      final remote = _dataSet(
+        overrides: {
+          'device_data.json': const JsonEncoder.withIndent('  ').convert({
+            'devices': [
+              {
+                'id': 'dev-1',
+                'name': 'Test Device',
+                'category': 'other',
+                'imagePath': 'img_remote.jpg',
+                'modifiedAt': '2026-01-02T00:00:00.000Z',
+              },
+            ],
+          }),
+        },
+      );
       await sb.writeLocalData(local);
       final imgDir = Directory(p.join(sb.appDir, 'images'));
       await imgDir.create(recursive: true);
@@ -263,8 +344,10 @@ void main() {
       expect(result.success, isTrue, reason: result.error);
       await expectGolden(sb, 'sync_image_add_both_sides');
       expect(sb.server.exists(sb.remote('images/img_local.jpg')), isTrue);
-      expect(await File(p.join(imgDir.path, 'img_remote.jpg')).exists(),
-          isTrue);
+      expect(
+        await File(p.join(imgDir.path, 'img_remote.jpg')).exists(),
+        isTrue,
+      );
       await sb.dir.delete(recursive: true);
     });
   });
@@ -275,8 +358,9 @@ void main() {
       BackupService.appDirProvider = () async => Directory(sb.appDir);
       final backupDir = Directory(p.join(sb.appDir, 'backups'));
       await backupDir.create(recursive: true);
-      await File(p.join(backupDir.path, 'backup_20260101_000000.json'))
-          .writeAsString('{corrupt not json');
+      await File(
+        p.join(backupDir.path, 'backup_20260101_000000.json'),
+      ).writeAsString('{corrupt not json');
       final list = await BackupService.listBackups();
       expect(list.single.corrupt, isTrue);
       BackupService.appDirProvider = null;
@@ -300,10 +384,16 @@ void main() {
       // rejected outright. Strictly safer — a tampered archive can no longer be
       // half-applied — and it matches MyDay's long-standing behavior.
       expect(ok, isFalse);
-      expect(await File(p.join(sb.dir.path, 'evil.json')).exists(), isFalse,
-          reason: 'traversal entry must not be written outside appDir');
-      expect(await File(p.join(sb.appDir, 'device_data.json')).exists(), isFalse,
-          reason: 'a rejected archive must not write any of its entries');
+      expect(
+        await File(p.join(sb.dir.path, 'evil.json')).exists(),
+        isFalse,
+        reason: 'traversal entry must not be written outside appDir',
+      );
+      expect(
+        await File(p.join(sb.appDir, 'device_data.json')).exists(),
+        isFalse,
+        reason: 'a rejected archive must not write any of its entries',
+      );
       await sb.dir.delete(recursive: true);
     });
   });

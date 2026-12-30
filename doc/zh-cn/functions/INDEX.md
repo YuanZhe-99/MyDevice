@@ -37,13 +37,13 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 **1.8.0 重新计数。**实测 `/// Purpose:` 计数为 1656（此前 1581），各行之和为 1783（此前 1708），因此差额保持 127：新增四页（`topology_canvas_viewer.dart` 22 个、`dataset_topology_page.dart` 30 个、`dataset_topology.dart` 10 个、`dataset_placement.dart` 8 个），`dataset_list_page.dart` +6，`service_topology_page.dart` +1，`service_topology_widgets.dart` −2（`fitTransform` 及其嵌套的 `offset` 移到了查看器），每一个都带有 `Purpose:` 注释。Tier 表的总计此前为 1709，与 1708 行不符，现已更正。
 
-`/// Purpose:` 的数字通过 `grep -r '/// Purpose:' lib --include=*.dart`（排除 `lib/l10n/`）对源码核验。声明总数是手工维护的，并已**按当前工作区重新核对**：每个文件行都与其自身页面的声明表一致（行数和 Tier A），「区域总计」表和下方的 Tier 表都是各文件行的精确合计。请保持如此：增删某页面行的改动，须在同一提交中更新其文件行和两张总计表。
+区域总计与 Tier 表按下方逐文件索引求和。源码中 `/// Purpose:` 注释的数量与分组条目数分别统计。
 
 | Tier | 数量 |
 |---|---|
-| Tier A（完整条目） | 959 |
-| Tier B（仅索引行） | 905 |
-| **总计** | **1864** |
+| Tier A（完整条目） | 962 |
+| Tier B（仅索引行） | 888 |
+| **总计** | **1850** |
 
 ## 根（`lib/`）
 
@@ -58,7 +58,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/flavor.dart` | [app/flavor.md](app/flavor.md) | 4 | 1 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 0 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 19 | 17 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 21 | 19 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
 ## features/ai/
@@ -164,7 +164,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 | 源文件 | 页面 | 声明 | Tier A |
 |---|---|---|---|
-| `lib/features/settings/views/backup_page.dart` | [features/settings/views/backup_page.md](features/settings/views/backup_page.md) | 16 | 7 |
+| `lib/features/settings/views/backup_page.dart` | [features/settings/views/backup_page.md](features/settings/views/backup_page.md) | 15 | 7 |
 | `lib/features/settings/views/license_page.dart` | [features/settings/views/license_page.md](features/settings/views/license_page.md) | 2 | 0 |
 | `lib/features/settings/views/privacy_policy_page.dart` | [features/settings/views/privacy_policy_page.md](features/settings/views/privacy_policy_page.md) | 3 | 0 |
 | `lib/features/settings/views/settings_page.dart` | [features/settings/views/settings_page.md](features/settings/views/settings_page.md) | 25 | 14 |
@@ -178,8 +178,8 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | 源文件 | 页面 | 声明 | Tier A |
 |---|---|---|---|
 | `lib/shared/providers/app_settings.dart` | [shared/providers/app_settings.md](shared/providers/app_settings.md) | 12 | 9 |
-| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 20 | 5 |
-| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 12 | 12 |
+| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 21 | 6 |
+| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 13 | 13 |
 | `lib/shared/services/image_service.dart` | [shared/services/image_service.md](shared/services/image_service.md) | 11 | 11 |
 | `lib/shared/services/image_share_service.dart` | [shared/services/image_share_service.md](shared/services/image_share_service.md) | 3 | 3 |
 | `lib/shared/services/import_export_service.dart` | [shared/services/import_export_service.md](shared/services/import_export_service.md) | 5 | 4 |
@@ -196,7 +196,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `lib/shared/utils/device_image_processing.dart` | [shared/utils/device_image_processing.md](shared/utils/device_image_processing.md) | 13 | 10 |
 | `lib/shared/utils/json_preservation.dart` | [shared/utils/json_preservation.md](shared/utils/json_preservation.md) | 0 | 0 |
 | `lib/shared/views/device_map_page.dart` | [shared/views/device_map_page.md](shared/views/device_map_page.md) | 5 | 2 |
-| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 23 | 12 |
+| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 22 | 11 |
 | `lib/shared/widgets/adaptive_tile_grid.dart` | [shared/widgets/adaptive_tile_grid.md](shared/widgets/adaptive_tile_grid.md) | 3 | 3 |
 | `lib/shared/widgets/map_picker_page.dart` | [shared/widgets/map_picker_page.md](shared/widgets/map_picker_page.md) | 6 | 2 |
 | `lib/shared/widgets/shell_scaffold.dart` | [shared/widgets/shell_scaffold.md](shared/widgets/shell_scaffold.md) | 5 | 2 |
@@ -208,14 +208,14 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | 区域 | 文件 | 声明 | Tier A | Tier B |
 |---|---|---|---|---|
 | 根（`lib/`） | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 34 | 25 | 9 |
-| `features/ai/` | 11 | 90 | 20 | 70 |
+| `app/` | 5 | 35 | 26 | 9 |
+| `features/ai/` | 11 | 74 | 20 | 54 |
 | `features/datasets/` | 9 | 131 | 56 | 75 |
-| `features/devices/` | 19 | 519 | 296 | 223 |
-| `features/network/` | 5 | 77 | 43 | 34 |
+| `features/devices/` | 20 | 540 | 306 | 234 |
+| `features/network/` | 8 | 98 | 57 | 41 |
 | `features/profile/` | 8 | 66 | 33 | 33 |
 | `features/services/` | 17 | 571 | 249 | 322 |
-| `features/settings/` | 4 | 46 | 21 | 25 |
-| `shared/` | 26 | 288 | 192 | 96 |
-| **总计** | **109** | **1864** | **959** | **905** |
-当前逐文件表合计：109 个文件、1864 个声明（Tier A 959，Tier B 905）。
+| `features/settings/` | 4 | 45 | 21 | 24 |
+| `shared/` | 26 | 289 | 193 | 96 |
+| **总计** | **109** | **1850** | **962** | **888** |
+当前逐文件表合计：109 个文件、1850 个声明（Tier A 962，Tier B 888）。

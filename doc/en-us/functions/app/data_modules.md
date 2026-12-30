@@ -25,6 +25,8 @@ module here: it is device-local and never synced, backed up or exported.
 | [`buildDataSetsModule()`](#modules) | function | A | The datasets `DataModule`. |
 | [`buildServicesModule()`](#services) | function | A | The services `DataModule` (two record containers). |
 | [`deviceModuleRegistry`](#registry) | field | A | The app's ordered `ModuleRegistry`. |
+| `deviceReplicaLayout` | constant | A | Declares stable IDs and the network/device assignment tuple. |
+| `deviceReplicaMigration` | field | A | Validates and converts all five modules for an independent SQLite candidate. |
 
 ## Documentation
 

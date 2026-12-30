@@ -1,5 +1,8 @@
 # lib/shared/services/webdav_service.dart
 
+`SyncResult` 继承 `AutoSyncResult`。手动与自动同步均向调度器传递重试延迟、错误类别、结果不明的
+写入标记和警告，并保留带类型的冲突信息。
+
 **共享引擎的门面。** WebDAV 传输、上传锁生命周期、合并管线、`.sync_base` 快照和引用图像同步移到 `myapps_data` 包（`lib/src/webdav/sync_engine.dart` 等）。本文件保留每个公共名称和签名，因此调用点、冲突对话框和既有测试不变。
 
 四个数据文件在 [`app/data_modules.md`](../../app/data_modules.md) 描述一次；硬编码 `_dataFileNames` 列表已消失。

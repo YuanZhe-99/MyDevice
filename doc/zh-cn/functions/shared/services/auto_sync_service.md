@@ -6,6 +6,7 @@
 
 | 钩子 | 值 |
 |---|---|
+| `storage` | `DeviceStorageAdapter` 在首次尝试前恢复待同步代次和未解决冲突。 |
 | `isAutoSyncActive` | 配置存在、已配置且启用 `autoSync`。 |
 | `runSync` | `WebDAVService.sync(config)`——绝不带 `autoResolve`。 |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`。 |
@@ -24,6 +25,7 @@
 | `lastFailureAt` | getter | B | 上次失败同步的时间，供设置 UI 使用。 |
 | `lastError` | getter | B | 最近一次失败消息；成功同步后为 `null`。 |
 | `hasPendingConflicts` | getter | B | 同步是否发现需要手动解决的冲突。 |
+| `status` | getter | A | 返回不含凭据或诊断文本的同步状态快照。 |
 | `addOnLocalDataChanged` | 方法 | B | 注册 UI 重载回调。 |
 | `removeOnLocalDataChanged` | 方法 | B | 移除 UI 重载回调。 |
 | `addOnStatusChanged` | 方法 | B | 注册状态变更回调。 |
@@ -37,9 +39,13 @@
 | [`notifySaved`](#notifysaved) | 方法 | A | 存储钩子：重启 30 秒防抖。 |
 | [`requestSyncNow`](#requestsyncnow) | 方法 | A | 取消任何挂起防抖并立即同步。 |
 
-行数（20）比 `grep -c '/// Purpose:' auto_sync_service.dart`（18）多二。18 个 `Purpose:` 块中有一个是第 1 行的库头，不是声明，因此 17 个声明带有它。多出的三行是 `AutoSyncService` 类以及字段 `instance` 和 `_scheduler`，它们带普通 `///` 描述或没有注释，因每个声明都出现在表中而列出。Tier A：5 行。除 `_scheduler` 外每个成员都是委托给调度器的单行代码；下面的 Tier A 条目是调用方必须了解其行为的那些。
+表中有 21 行，其中 6 行为 Tier A。19 个 `/// Purpose:` 块包含库头，另有类和两个字段单独列出。
 
 ## 文档
+
+### `shared.WebDavStatusSnapshot get status`
+
+调度器从 `.sync_base/sync_state.json` 恢复待同步修改、最近同步状态和重试时间，同时读取待处理冲突。WebDAV 页面仅展示状态摘要，不显示原始错误或凭据。
 
 ### `late final shared.AutoSyncScheduler _scheduler` <a id="_scheduler"></a>
 - **种类：** `AutoSyncService` 的私有 `late final` 实例字段。
@@ -118,7 +124,7 @@
 
 ## 备注
 
-- 状态仅内存且从不持久化。
+- 调度器从 `.sync_base/sync_state.json` 恢复待同步修改、最近同步状态和重试时间，同时读取待处理冲突。WebDAV 页面仅展示状态摘要，不显示原始错误或凭据。
 - 自动同步保持 `autoResolve` 禁用：真实双向冲突被记录为可见挂起状态而非静默应用最后写入者胜出。
 - 重叠触发被在途守卫静默跳过。
 - `notifySaved()` 在 `start()` 前被忽略。

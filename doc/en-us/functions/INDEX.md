@@ -39,18 +39,13 @@ toward the gap.
 
 **1.8.0 recount.** The measured `/// Purpose:` count is 1656 (1581 before) and the rows sum to 1783 (1708 before), so the gap stays 127: four new pages (`topology_canvas_viewer.dart` 22, `dataset_topology_page.dart` 30, `dataset_topology.dart` 10, `dataset_placement.dart` 8), `dataset_list_page.dart` +6, `service_topology_page.dart` +1 and `service_topology_widgets.dart` −2 (`fitTransform` and its nested `offset` moved to the viewer), every one with a `Purpose:` comment. The Tier table's total, which read 1709 against 1708 rows, is corrected.
 
-The `/// Purpose:` figure is verified against source with
-`grep -r '/// Purpose:' lib --include=*.dart` (excluding `lib/l10n/`). The declaration totals are
-hand-maintained and were **re-audited in the current workspace**: every per-file row equals the Declarations
-table on its own page (rows and Tier A), and the Area totals and the Tier table below are exact
-sums of the per-file rows. Keep it that way: a change that adds or removes a page's rows updates
-its per-file row and both total tables in the same commit.
+Area and tier totals sum the per-file index rows below. Grouped entries and source-level `/// Purpose:` comments are counted separately.
 
 | Tier | Count |
 |---|---|
-| Tier A (full entry) | 959 |
-| Tier B (index row only) | 905 |
-| **Total** | **1864** |
+| Tier A (full entry) | 962 |
+| Tier B (index row only) | 888 |
+| **Total** | **1850** |
 
 ## Root (`lib/`)
 
@@ -68,7 +63,7 @@ its per-file row and both total tables in the same commit.
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/flavor.dart` | [app/flavor.md](app/flavor.md) | 4 | 1 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 0 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 19 | 17 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 21 | 19 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
 ## features/ai/
@@ -185,7 +180,7 @@ The synced profile (1.7.0): display name and avatar. See [../features/profile.md
 
 | Source file | Page | Declarations | Tier A |
 |---|---|---|---|
-| `lib/features/settings/views/backup_page.dart` | [features/settings/views/backup_page.md](features/settings/views/backup_page.md) | 16 | 7 |
+| `lib/features/settings/views/backup_page.dart` | [features/settings/views/backup_page.md](features/settings/views/backup_page.md) | 15 | 7 |
 | `lib/features/settings/views/license_page.dart` | [features/settings/views/license_page.md](features/settings/views/license_page.md) | 2 | 0 |
 | `lib/features/settings/views/privacy_policy_page.dart` | [features/settings/views/privacy_policy_page.md](features/settings/views/privacy_policy_page.md) | 3 | 0 |
 | `lib/features/settings/views/settings_page.dart` | [features/settings/views/settings_page.md](features/settings/views/settings_page.md) | 25 | 14 |
@@ -200,8 +195,8 @@ the 1719/1862 hand-documented declarations above).
 | Source file | Page | Declarations | Tier A |
 |---|---|---|---|
 | `lib/shared/providers/app_settings.dart` | [shared/providers/app_settings.md](shared/providers/app_settings.md) | 12 | 9 |
-| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 20 | 5 |
-| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 12 | 12 |
+| `lib/shared/services/auto_sync_service.dart` | [shared/services/auto_sync_service.md](shared/services/auto_sync_service.md) | 21 | 6 |
+| `lib/shared/services/backup_service.dart` | [shared/services/backup_service.md](shared/services/backup_service.md) | 13 | 13 |
 | `lib/shared/services/image_service.dart` | [shared/services/image_service.md](shared/services/image_service.md) | 11 | 11 |
 | `lib/shared/services/image_share_service.dart` | [shared/services/image_share_service.md](shared/services/image_share_service.md) | 3 | 3 |
 | `lib/shared/services/import_export_service.dart` | [shared/services/import_export_service.md](shared/services/import_export_service.md) | 5 | 4 |
@@ -218,7 +213,7 @@ the 1719/1862 hand-documented declarations above).
 | `lib/shared/utils/device_image_processing.dart` | [shared/utils/device_image_processing.md](shared/utils/device_image_processing.md) | 13 | 10 |
 | `lib/shared/utils/json_preservation.dart` | [shared/utils/json_preservation.md](shared/utils/json_preservation.md) | 0 | 0 |
 | `lib/shared/views/device_map_page.dart` | [shared/views/device_map_page.md](shared/views/device_map_page.md) | 5 | 2 |
-| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 23 | 12 |
+| `lib/shared/views/webdav_config_page.dart` | [shared/views/webdav_config_page.md](shared/views/webdav_config_page.md) | 22 | 11 |
 | `lib/shared/widgets/adaptive_tile_grid.dart` | [shared/widgets/adaptive_tile_grid.md](shared/widgets/adaptive_tile_grid.md) | 3 | 3 |
 | `lib/shared/widgets/map_picker_page.dart` | [shared/widgets/map_picker_page.md](shared/widgets/map_picker_page.md) | 6 | 2 |
 | `lib/shared/widgets/shell_scaffold.dart` | [shared/widgets/shell_scaffold.md](shared/widgets/shell_scaffold.md) | 5 | 2 |
@@ -230,14 +225,14 @@ the 1719/1862 hand-documented declarations above).
 | Area | Files | Declarations | Tier A | Tier B |
 |---|---|---|---|---|
 | Root (`lib/`) | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 34 | 25 | 9 |
-| `features/ai/` | 11 | 90 | 20 | 70 |
+| `app/` | 5 | 35 | 26 | 9 |
+| `features/ai/` | 11 | 74 | 20 | 54 |
 | `features/datasets/` | 9 | 131 | 56 | 75 |
-| `features/devices/` | 19 | 519 | 296 | 223 |
-| `features/network/` | 5 | 77 | 43 | 34 |
+| `features/devices/` | 20 | 540 | 306 | 234 |
+| `features/network/` | 8 | 98 | 57 | 41 |
 | `features/profile/` | 8 | 66 | 33 | 33 |
 | `features/services/` | 17 | 571 | 249 | 322 |
-| `features/settings/` | 4 | 46 | 21 | 25 |
-| `shared/` | 26 | 288 | 192 | 96 |
-| **Total** | **109** | **1864** | **959** | **905** |
-Current per-file table sum: 109 files, 1864 declarations (959 Tier A, 905 Tier B).
+| `features/settings/` | 4 | 45 | 21 | 24 |
+| `shared/` | 26 | 289 | 193 | 96 |
+| **Total** | **109** | **1850** | **962** | **888** |
+Current per-file table sum: 109 files, 1850 declarations (962 Tier A, 888 Tier B).

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_device/features/devices/models/device.dart';
 import 'package:my_device/features/devices/services/device_storage.dart';
@@ -12,6 +12,27 @@ import 'package:my_device/features/network/views/tailscale_import_page.dart';
 import 'package:my_device/l10n/app_localizations.dart';
 import 'support/fake_storage.dart';
 import 'support/pump.dart';
+
+/// Purpose: Wait for the editor to finish persisting its changes.
+/// Inputs: The tester displaying the localized save action.
+/// Returns: Completion after the editor closes its route.
+/// Side effects: Taps Save and runs the real file operations.
+/// Notes: Both editors pop only after the final awaited storage write.
+Future<void> _saveAndWaitForClose(WidgetTester tester) async {
+  final save = find.text('保存');
+  final route = ModalRoute.of(tester.element(save))!;
+  var closed = false;
+  route.popped.then((_) => closed = true);
+  await tester.tap(save);
+  // File operations use the real event loop. Navigator callbacks need a frame.
+  for (var i = 0; i < 300 && !closed; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(closed, isTrue, reason: 'The editor did not finish saving');
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -135,10 +156,7 @@ void main() {
         find.descendant(of: nameField, matching: find.byType(TextFormField)),
         'External monitor',
       );
-      await tester.runAsync(() async {
-        await tester.tap(find.text('保存'));
-        await Future<void>.delayed(const Duration(milliseconds: 150));
-      });
+      await _saveAndWaitForClose(tester);
       final saved = (await tester.runAsync(DeviceStorage.load))!.devices.single;
       expect(saved.gpus.length, 2);
       expect(saved.displays.length, 2);
@@ -247,10 +265,7 @@ void main() {
       await tester.ensureVisible(hostnameChoice);
       await tester.tap(hostnameChoice);
       await tester.pump();
-      await tester.runAsync(() async {
-        await tester.tap(find.text('保存'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
+      await _saveAndWaitForClose(tester);
       await settle(tester);
       final saved = await tester.runAsync(NetworkStorage.load);
       expect(saved!.assignments.single.hostname, 'old-name');
@@ -268,10 +283,7 @@ void main() {
       await tester.ensureVisible(hostnameChoice);
       await tester.tap(hostnameChoice);
       await tester.pump();
-      await tester.runAsync(() async {
-        await tester.tap(find.text('保存'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
+      await _saveAndWaitForClose(tester);
       await settle(tester);
       expect(
         (await tester.runAsync(NetworkStorage.load))!.assignments.length,

@@ -1,5 +1,11 @@
 # WebDAV Sync
 
+`DeviceStorageAdapter` persists pending generations across restarts. Manual and automatic
+results retain warnings, failure category, uncertain writes and `Retry-After`. Existing file
+sync continues at the application root. The separate record converter only operates on an
+explicitly selected candidate. The new protocol reserves `v2/` under the selected root,
+defaulting to `/MyDevice/v2/`. Opening the app does not migrate existing data.
+
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 
 ## Additive hardware and membership fields (1.9.0)
@@ -208,12 +214,7 @@ Auto-sync fires on:
 - Saving/enabling a fully configured auto-sync WebDAV setup (immediate sync via
   `requestSyncNow()`).
 
-`_trySync` holds an instance-level `_syncing` guard so overlapping triggers are silently
-skipped instead of surfacing a spurious "sync already in progress" failure banner.
-Mobile OS suspension may delay timers until resume. Storage-layer `save()` methods notify
-auto-sync so non-UI writes are covered. Auto-sync records the latest success, failure,
-and pending-conflict state in memory so Settings and the WebDAV page can surface sync
-health.
+The scheduler restores pending changes, sync health and retry deadlines from `.sync_base/sync_state.json` and reads unresolved conflicts. The WebDAV status panel omits raw errors and credentials. Overlapping triggers coalesce, and edits saved during a transfer schedule a follow-up. Conflicts require manual review. Mobile suspension can delay timers until the app resumes.
 
 After manual sync or force operations, the WebDAV page calls
 `AutoSyncService.notifyLocalDataChangedIfNeeded()` so open pages reload without waiting

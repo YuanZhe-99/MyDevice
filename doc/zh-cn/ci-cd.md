@@ -15,7 +15,7 @@ P2 使用公共导航和实际内容约束，见 [shared-ui.md](shared-ui.md)。
 | 作业 | 运行器 | 输出 | 备注 |
 | --- | --- | --- | --- |
 | `android` | `ubuntu-latest` | APK（full）+ AAB（store） | Java 17，可选签名机密 |
-| `windows-x64` | `windows-latest` | Inno x64 安装器 | 稳定 Flutter `3.44.2`，`iscc installer.iss` |
+| `windows-x64` | `windows-latest` | Inno x64 安装器 | 稳定 Flutter `3.50.4`，`iscc installer.iss` |
 | `windows-arm64` | `windows-11-arm` | Inno ARM64 安装器 | ARM64 引擎用从 git 克隆的 Flutter stable 标签，`iscc /DARM64 installer.iss` |
 | `ios` | `macos-latest` | 侧载 IPA | Release，无 codesign；FoundationModels 弱链接检查 |
 | `macos` | `macos-latest` | DMG | 用 `create-dmg`；FoundationModels 弱链接检查 |

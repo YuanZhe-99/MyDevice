@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_device/features/devices/models/device.dart';
 import 'package:my_device/features/devices/services/device_storage.dart';
@@ -57,24 +57,24 @@ void main() {
   final columnButton = find.byIcon(Icons.view_column_outlined);
   final deviceTiles = find.byType(ListTile);
 
-  // The page writes its preference without awaiting it, through real file
-  // I/O, so poll the file on the real event loop rather than assume a frame.
-  // The write's continuations are queued in the test zone, so real time and
-  // a pump have to alternate for the chain to run to completion.
+  /// Purpose: Wait for a readable configuration with the requested preference.
+  /// Inputs: The test binding and a predicate on the persisted configuration.
+  /// Returns: Completion once the preference has reached disk.
+  /// Side effects: Yields for file I/O and advances the Windows rename retries.
+  /// Notes: The seeded setting distinguishes a removed key from a locked file.
   Future<void> waitForConfig(
     WidgetTester tester,
     bool Function(Map<String, dynamic>) done,
   ) async {
-    var settled = 0;
-    for (var i = 0; i < 40 && settled < 4; i++) {
-      // Once the content is there, keep alternating a few more times so the
-      // writer's close completes and tear-down can delete the directory.
-      if (done(readSeededConfig(tempDir))) settled++;
+    for (var i = 0; i < 150; i++) {
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final config = readSeededConfig(tempDir);
+      if (config['groupByCategory'] == false && done(config)) return;
     }
+    fail('The list column preference was not persisted');
   }
 
   testWidgets('a Z Fold 8 splits in landscape and stays single in portrait', (
@@ -131,6 +131,9 @@ void main() {
   testWidgets('a wide window offers the column control and stores the pick', (
     tester,
   ) async {
+    await tester.runAsync(
+      () => DeviceStorage.writeConfig({'groupByCategory': false}),
+    );
     await pumpAt(tester, 1024, 768); // tablet landscape
     expect(columnButton, findsOneWidget);
     expect(
@@ -159,6 +162,10 @@ void main() {
     await settle(tester);
     await waitForConfig(tester, (c) => !c.containsKey('deviceListColumns'));
     expect(readSeededConfig(tempDir).containsKey('deviceListColumns'), isFalse);
+    expect(
+      tester.getTopLeft(deviceTiles.at(1)).dy,
+      tester.getTopLeft(deviceTiles.at(0)).dy,
+    );
   });
 
   testWidgets('a stored preference is clamped, not rejected, on a fold', (

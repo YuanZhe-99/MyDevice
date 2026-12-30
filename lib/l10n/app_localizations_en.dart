@@ -456,7 +456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupTitle => 'Backup';
 
   @override
-  String get backupSubtitle => 'Full local backup (data + images)';
+  String get backupSubtitle => 'Local backups and recovery points';
+
+  @override
+  String get backupIncremental => 'Incremental backup';
+
+  @override
+  String get backupIncrementalHelp =>
+      'Save changes and referenced images. Keep the entire timeline-v3 folder together. Older versions cannot open these recovery points.';
 
   @override
   String get backupCreate => 'Create Backup';
@@ -516,7 +523,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupLocalOnlyNote =>
-      'Backups are stored locally on this device only. Use WebDAV Sync for cloud backup.';
+      'Recovery points stay on this device. WebDAV sync only transfers current data.';
+
+  @override
+  String get backupLatest => 'Latest backup';
+
+  @override
+  String get backupFull => 'Full backup';
+
+  @override
+  String get backupProtection => 'Before restore';
+
+  @override
+  String backupChangeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupUnchanged => 'No changes since your last backup';
+
+  @override
+  String get backupRestoreWarning =>
+      'Restoring pauses automatic sync. Check the result before turning it back on.';
+
+  @override
+  String get syncPending => 'Local changes waiting to sync';
+
+  @override
+  String get syncUncertain =>
+      'Upload unconfirmed. The next sync will check the server.';
+
+  @override
+  String get syncRetry => 'Next retry';
+
+  @override
+  String get backupActionFailed =>
+      'Could not finish the backup operation. Check available storage and try again.';
 
   @override
   String get backupCorrupt => 'Corrupted';

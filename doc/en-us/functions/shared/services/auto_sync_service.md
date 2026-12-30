@@ -8,6 +8,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 
 | Hook | Value |
 |---|---|
+| `storage` | `DeviceStorageAdapter` restores dirty generations and pending conflicts before the first attempt. |
 | `isAutoSyncActive` | Config exists, is configured, and has `autoSync` enabled. |
 | `runSync` | `WebDAVService.sync(config)` — never with `autoResolve`. |
 | `consumeLocalDataChanged` | `WebDAVService.consumeLocalDataChanged`. |
@@ -26,6 +27,7 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 | `lastFailureAt` | getter | B | Time of the last failed sync, for the settings UI. |
 | `lastError` | getter | B | The most recent failure message; `null` after a successful sync. |
 | `hasPendingConflicts` | getter | B | Whether a sync found conflicts that need manual resolution. |
+| `status` | getter | A | Return a sync summary without credentials or diagnostic text. |
 | `addOnLocalDataChanged` | method | B | Register a UI reload callback. |
 | `removeOnLocalDataChanged` | method | B | Remove a UI reload callback. |
 | `addOnStatusChanged` | method | B | Register a status-change callback. |
@@ -39,15 +41,13 @@ periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_dat
 | [`notifySaved`](#notifysaved) | method | A | Storage hook: restart the 30-second debounce. |
 | [`requestSyncNow`](#requestsyncnow) | method | A | Cancel any pending debounce and sync immediately. |
 
-Row count (20) is two more than `grep -c '/// Purpose:' auto_sync_service.dart` (18). One of the 18
-`Purpose:` blocks is the library header at line 1, which is not a declaration, so 17 declarations
-carry one. The three extra rows are the `AutoSyncService` class and the fields `instance` and
-`_scheduler`, which carry an ordinary `///` description or none and are listed because every
-declaration appears in the table. Tier A: 5 rows. Every member except `_scheduler` is a one-line
-delegation to the scheduler; the Tier A entries below are the ones whose behavior a caller has to
-know.
+Of 21 rows, six are Tier A. The 19 `/// Purpose:` blocks include the library header. The class and two fields are listed separately.
 
 ## Documentation
+
+### `shared.WebDavStatusSnapshot get status`
+
+The scheduler restores pending changes, sync health and retry deadlines from `.sync_base/sync_state.json` and reads unresolved conflicts. The WebDAV status panel omits raw errors and credentials.
 
 ### `late final shared.AutoSyncScheduler _scheduler` <a id="_scheduler"></a>
 - **Kind:** private `late final` instance field of `AutoSyncService`.
@@ -150,7 +150,7 @@ know.
 
 ## Notes
 
-- Status is in-memory only and is never persisted.
+- The scheduler restores pending changes, sync health and retry deadlines from `.sync_base/sync_state.json` and reads unresolved conflicts. The WebDAV status panel omits raw errors and credentials.
 - Auto-sync leaves `autoResolve` disabled: true two-sided conflicts are recorded as visible pending
   status rather than silently applying last-writer-wins.
 - Overlapping triggers are silently skipped by the in-flight guard.

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -962,8 +959,20 @@ abstract class AppLocalizations {
   /// No description provided for @backupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Full local backup (data + images)'**
+  /// **'Local backups and recovery points'**
   String get backupSubtitle;
+
+  /// No description provided for @backupIncremental.
+  ///
+  /// In en, this message translates to:
+  /// **'Incremental backup'**
+  String get backupIncremental;
+
+  /// No description provided for @backupIncrementalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes and referenced images. Keep the entire timeline-v3 folder together. Older versions cannot open these recovery points.'**
+  String get backupIncrementalHelp;
 
   /// No description provided for @backupCreate.
   ///
@@ -1064,8 +1073,68 @@ abstract class AppLocalizations {
   /// No description provided for @backupLocalOnlyNote.
   ///
   /// In en, this message translates to:
-  /// **'Backups are stored locally on this device only. Use WebDAV Sync for cloud backup.'**
+  /// **'Recovery points stay on this device. WebDAV sync only transfers current data.'**
   String get backupLocalOnlyNote;
+
+  /// No description provided for @backupLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest backup'**
+  String get backupLatest;
+
+  /// No description provided for @backupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full backup'**
+  String get backupFull;
+
+  /// No description provided for @backupProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Before restore'**
+  String get backupProtection;
+
+  /// No description provided for @backupChangeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String backupChangeCount(int count);
+
+  /// No description provided for @backupUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes since your last backup'**
+  String get backupUnchanged;
+
+  /// No description provided for @backupRestoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring pauses automatic sync. Check the result before turning it back on.'**
+  String get backupRestoreWarning;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Local changes waiting to sync'**
+  String get syncPending;
+
+  /// No description provided for @syncUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload unconfirmed. The next sync will check the server.'**
+  String get syncUncertain;
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Next retry'**
+  String get syncRetry;
+
+  /// No description provided for @backupActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish the backup operation. Check available storage and try again.'**
+  String get backupActionFailed;
 
   /// No description provided for @backupCorrupt.
   ///

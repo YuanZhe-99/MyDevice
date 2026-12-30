@@ -1,5 +1,7 @@
 # lib/features/datasets/services/dataset_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 `DataSetStorage` persists the `dataset_data.json` file and owns the one piece of cross-cutting
 logic datasets need: keeping each dataset's positional `storageIndices` (and its `arrayIds`) valid
 whenever a device's `storage` list is reordered or has entries removed, or its RAID arrays change. See

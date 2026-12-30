@@ -1,5 +1,7 @@
 # lib/shared/services/webdav_service.dart
 
+With WebDAV v2 enabled, `sync` dispatches to the bound workspace, including retry metadata and durable record conflicts. Configuration and disconnect follow the active library.
+
 `SyncResult` extends `AutoSyncResult`. Manual and scheduled attempts pass the same retry delay,
 error category, uncertain-write flag and warnings to the scheduler while preserving typed conflicts.
 

@@ -1,5 +1,7 @@
 # 数据格式
 
+启用 [v2](sync.md) 后，`.replica-v2/active/` 保存 `replica.sqlite`、设备身份、同步配置及已验证的图片对象。`view/` 是可重建的显示缓存。原模块文件停止更新。ZIP 和备份按注册表导出，不包含数据库、身份、凭据或待发队列。
+
 `storage_config.json` 的 `incrementalBackupEnabled` 默认为 false，决定新本机备份的格式。`backups/timeline-v3/` 下的清单、数据段和图片仅保存在本机。
 
 P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块顺序保持不变。

@@ -42,16 +42,25 @@ class DeviceStorage {
     Future<void> Function() operation,
   ) => (_queues[path] ??= AtomicWriteQueue()).enqueue(operation);
 
-  /// Purpose: Atomically replace [file] with [content], retrying brief lock races.
+  /// Purpose: Save a registered document to the active store or atomically replace a local file.
   /// Inputs: `file`, `content`.
   /// Returns: `Future<void>`; throws the last `FileSystemException` when every
   /// attempt failed.
-  /// Side effects: tmp-file + rename write via `atomicWriteString`.
-  /// Notes: Shared by every storage. On Windows the rename over the target
+  /// Side effects: Stage the active transaction or use `atomicWriteString` on the original path.
+  /// Notes: The file branch stays on its existing per-path queue. On Windows the rename over the target
   /// fails with "access denied" while another reader (or a virus scanner) has
   /// the target open for a moment, so a failed attempt is retried up to five
   /// times with a short growing delay before the error is surfaced.
   static Future<void> atomicWrite(File file, String content) async {
+    if (deviceModuleRegistry.byFileName.containsKey(p.basename(file.path))) {
+      if (await deviceWorkspace.enabled(file.parent)) {
+        return deviceWorkspace.write(file, content, atomicWriteString);
+      }
+      final coordinator = SyncOperationCoordinator.forDirectory(file.parent);
+      if (coordinator.activeKind == SyncOperationKind.storageMigration) {
+        throw StateError('Storage is switching. Retry the save.');
+      }
+    }
     for (var attempt = 1; ; attempt++) {
       try {
         await atomicWriteString(file, content);
@@ -70,7 +79,9 @@ class DeviceStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _serialised(Future<void> Function() operation) async {
     final file = await _getFile(_dataFileName);
-    return serializeWrite(file.path, operation);
+    return deviceWorkspace.transaction(
+      () => serializeWrite(file.path, operation),
+    );
   }
 
   /// Purpose: Provide the internal get default app dir helper for this file.
@@ -180,6 +191,10 @@ class DeviceStorage {
     try {
       await _adoptStrayConfig();
       final oldDir = await getAppDir();
+      // An open WAL must never be moved by the legacy recursive file copier.
+      if (await deviceWorkspace.enabled(oldDir)) {
+        return const StoragePathResult(saved: false);
+      }
 
       // Persist to config first (always in default dir) and only then switch
       // the in-memory path, so a failed write leaves both untouched.
@@ -329,8 +344,8 @@ class DeviceStorage {
   /// Notes: None.
   static Future<DeviceData> load() async {
     final file = await _getFile(_dataFileName);
-    if (!await file.exists()) return const DeviceData();
-    final raw = await file.readAsString();
+    final raw = await deviceWorkspace.read(file);
+    if (raw == null) return const DeviceData();
     if (raw.trim().isEmpty) return const DeviceData();
     final json = jsonDecode(raw) as Map<String, dynamic>;
     return DeviceData.fromJson(json);
@@ -369,22 +384,23 @@ class DeviceStorage {
   /// calls cannot lose each other's device; unknown top-level fields
   /// (`extraJson`) are carried over.
   /// Add a new device or update an existing one (matched by id).
-  static Future<void> addOrUpdate(Device device) async {
-    await _serialised(() async {
-      final data = await load();
-      final devices = List<Device>.of(data.devices);
-      final idx = devices.indexWhere((d) => d.id == device.id);
-      if (idx >= 0) {
-        devices[idx] = device;
-      } else {
-        devices.add(device);
-      }
-      await _write(DeviceData(devices: devices, extraJson: data.extraJson));
-    });
-    if (!device.isInService) {
-      await _removeDeviceReferences(device.id);
-    }
-  }
+  static Future<void> addOrUpdate(Device device) =>
+      deviceWorkspace.transaction(() async {
+        await _serialised(() async {
+          final data = await load();
+          final devices = List<Device>.of(data.devices);
+          final idx = devices.indexWhere((d) => d.id == device.id);
+          if (idx >= 0) {
+            devices[idx] = device;
+          } else {
+            devices.add(device);
+          }
+          await _write(DeviceData(devices: devices, extraJson: data.extraJson));
+        });
+        if (!device.isInService) {
+          await _removeDeviceReferences(device.id);
+        }
+      });
 
   /// Purpose: Delete device from the relevant storage or state.
   /// Inputs: `id`.
@@ -393,14 +409,15 @@ class DeviceStorage {
   /// the network, dataset and service files that referenced the device.
   /// Notes: Unknown top-level fields (`extraJson`) are carried over.
   /// Delete a device by id and clean up references in other modules.
-  static Future<void> deleteDevice(String id) async {
-    await _serialised(() async {
-      final data = await load();
-      final devices = data.devices.where((d) => d.id != id).toList();
-      await _write(DeviceData(devices: devices, extraJson: data.extraJson));
-    });
-    await _removeDeviceReferences(id);
-  }
+  static Future<void> deleteDevice(String id) =>
+      deviceWorkspace.transaction(() async {
+        await _serialised(() async {
+          final data = await load();
+          final devices = data.devices.where((d) => d.id != id).toList();
+          await _write(DeviceData(devices: devices, extraJson: data.extraJson));
+        });
+        await _removeDeviceReferences(id);
+      });
 
   /// Purpose: Provide the internal remove device references helper for this file.
   /// Inputs: `id`.

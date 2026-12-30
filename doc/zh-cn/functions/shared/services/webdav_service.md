@@ -1,5 +1,7 @@
 # lib/shared/services/webdav_service.dart
 
+启用 WebDAV v2 后，`sync` 调用已绑定的工作区，传递重试信息和持久化记录冲突。配置和断开连接跟随活动资料库。
+
 `SyncResult` 继承 `AutoSyncResult`。手动与自动同步均向调度器传递重试延迟、错误类别、结果不明的
 写入标记和警告，并保留带类型的冲突信息。
 

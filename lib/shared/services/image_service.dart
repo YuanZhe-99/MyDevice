@@ -9,7 +9,7 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-import '../../features/devices/services/device_storage.dart';
+import '../../app/data_modules.dart';
 import '../utils/device_image_processing.dart';
 
 class ImageService {
@@ -19,7 +19,7 @@ class ImageService {
   /// Side effects: Performs local file-system I/O.
   /// Notes: Internal helper used within this file only.
   static Future<Directory> _getImageDir() async {
-    final appDir = await DeviceStorage.getAppDir();
+    final appDir = await deviceWorkspace.assets();
     final imgDir = Directory(p.join(appDir.path, 'images'));
     if (!await imgDir.exists()) {
       await imgDir.create(recursive: true);
@@ -184,7 +184,7 @@ class ImageService {
   /// Notes: None.
   /// Resolve a relative imagePath to an absolute File.
   static Future<File> resolve(String relativePath) async {
-    final appDir = await DeviceStorage.getAppDir();
+    final appDir = await deviceWorkspace.assets();
     _lastAppDirPath = appDir.path;
     return File(p.join(appDir.path, relativePath));
   }

@@ -1,5 +1,7 @@
 # lib/shared/views/webdav_config_page.dart
 
+With WebDAV v2 enabled, `MyAppsReplicaPanel` checks server conditions, previews initialization or joining and presents persistent conflict decisions. File force actions disappear after activation.
+
 MyApps-DATA renders connection fields and save/test, manual/force sync, automatic
 sync and disconnect controls. Controllers, validation, confirmations, conflict
 resolution and operation callbacks stay here. No credential or wire format changes.

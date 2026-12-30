@@ -1,5 +1,7 @@
 # lib/shared/services/import_export_service.dart
 
+With WebDAV v2 enabled, ZIP export reads registered data and images together. Import validates the selection and commits it as one revision.
+
 ## Multiple hardware specs (1.9.0)
 
 `buildMarkdown` renders every GPU/display, retaining kind/role, refresh rate and

@@ -1,5 +1,7 @@
 # lib/shared/services/auto_sync_service.dart
 
+With WebDAV v2 enabled, the scheduler listens to committed revisions. Startup, resume and timer work use the active WebDAV protocol and respect the restore pause.
+
 **Facade over the shared scheduler.** The lifecycle observer, 30-second save debounce, 15-minute
 periodic timer, in-flight guard, and status bookkeeping moved to the `myapps_data` package
 (`lib/src/sync/auto_sync_scheduler.dart`). This app's extras stay here as hooks.

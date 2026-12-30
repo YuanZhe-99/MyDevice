@@ -1,5 +1,7 @@
 # Architecture
 
+After the user enables [WebDAV v2](sync.md), `deviceWorkspace` owns registered reads and writes, images, backups and transfers. Existing model codecs validate data and the worker persists record changes and pending state together. The original file storage rules below apply to installations that have not switched.
+
 Shared AI runtime ownership and clone instructions: [shared-ai.md](shared-ai.md).
 
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.

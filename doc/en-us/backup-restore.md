@@ -15,6 +15,8 @@ restored data, and [WebDAV Sync](sync.md) for why restoring interacts with auto-
 
 ## Incremental recovery points
 
+After [WebDAV v2 activation](sync.md), full backups and ZIP exports use a consistent SQLite snapshot. Incremental backups read revision history. Restore first protects the current state and commits selected records and images together. Review the data before allowing publication in WebDAV settings. Auto-sync remains a separate choice. File scanning and force-upload instructions below apply to legacy sync only.
+
 The page shows the most recent available backup above a timeline grouped by local date. When both formats exist, filter by full or incremental backups. Use the menu beside an entry to restore or delete it. The confirmation displays the selected time and explains that automatic sync pauses. A shield identifies a new point saved before restoration.
 
 Enable **Incremental backup** on the backup page to use format 3 for new manual and daily backups. The first point captures registered modules and referenced images. Subsequent points store changed records and reuse existing images. Unchanged data reuses the latest point. The size shown covers the new segment and manifest. Keep the entire `backups/timeline-v3/` folder together. It stays out of WebDAV and ZIP transfers.

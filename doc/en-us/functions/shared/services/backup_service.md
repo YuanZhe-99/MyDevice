@@ -1,5 +1,7 @@
 # lib/shared/services/backup_service.dart
 
+With WebDAV v2 enabled, the backup engine reads a consistent SQLite snapshot or incremental revision history and protects the current state before restore.
+
 **Facade over the shared engine.** Bundle creation, the content-addressed blob store,
 reference-counted GC, retention, and v1/v2 restore moved to the `myapps_data` package
 (`lib/src/backup/backup_engine.dart`). This file kept every public name and signature, so

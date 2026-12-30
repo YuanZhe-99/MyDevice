@@ -64,6 +64,7 @@ class BackupService {
 
   /// Lazily-built engine backing every static entry point.
   static final shared.BackupEngine _engine = shared.BackupEngine(
+    workspace: deviceWorkspace,
     storage: DeviceStorageAdapter(appDir: _getAppDir),
     modules: deviceModuleRegistry,
     timeline: shared.ModuleTimeline('mydevice', deviceReplicaMigration),

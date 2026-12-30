@@ -1,5 +1,7 @@
 # lib/features/settings/views/backup_page.dart
 
+启用 WebDAV v2 后，恢复后需到 WebDAV 面板批准同步。旧版强制上传入口隐藏。
+
 历史列表由 `MyAppsBackupTimeline` 按日期分组，格式切换和恢复操作仍由当前应用执行。
 
 格式开关保存 `BackupService.incremental`。历史列表同时显示旧备份包和时间线恢复点。

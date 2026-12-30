@@ -1,6 +1,12 @@
 # lib/features/network/services/network_storage.dart
 
-## 批量网络分配（1.9.0）
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
+`NetworkStorage` 与应用其他功能存储一起持久化 `network_data.json` 文件（`Network` 定义和 `NetworkDevice` 赋值两者）。它经 `DeviceStorage.getAppDir()`（`../../../devices/services/device_storage.md`，应用数据目录单一真相源）解析文件位置，并在每次写入后通知 [`AutoSyncService`](../../../shared/services/auto_sync_service.md)，使后台同步拾取变更。本文件读/写的模型形态见 [网络](../../../../features/networks.md)，精确持久化 JSON 形态见 [数据格式 — 网络 / NetworkDevice](../../../../data-formats.md#network--networkdevice-libfeaturesnetworkmodelsnetworkdart)。
+
+## 声明
+
+### 批量网络分配（1.9.0）
 
 `setConfiguration(NetworkDevice)` 在队列内仅更新最新网络分配的配置，保留并发的
 地址/CSV 修改；编辑期间已删除的网络分配拒绝保存。
@@ -10,10 +16,6 @@
 
 可选 `expectedAssignments` 在队列内核对预览快照。明确改选节点对应设备时，同一次
 原子写入移除旧网络分配；设备清单不变。并发的关联变更会拒绝批次。
-
-`NetworkStorage` 与应用其他功能存储一起持久化 `network_data.json` 文件（`Network` 定义和 `NetworkDevice` 赋值两者）。它经 `DeviceStorage.getAppDir()`（`../../../devices/services/device_storage.md`，应用数据目录单一真相源）解析文件位置，并在每次写入后通知 [`AutoSyncService`](../../../shared/services/auto_sync_service.md)，使后台同步拾取变更。本文件读/写的模型形态见 [网络](../../../../features/networks.md)，精确持久化 JSON 形态见 [数据格式 — 网络 / NetworkDevice](../../../../data-formats.md#network--networkdevice-libfeaturesnetworkmodelsnetworkdart)。
-
-## 声明
 
 | 声明 | 种类 | Tier | 用途 |
 |---|---|---|---|

@@ -35,6 +35,7 @@ class ImportExportService {
   /// Path traversal is the one thing that is not configurable: the engine
   /// always refuses such an archive outright.
   static final shared.ZipTransfer _zip = shared.ZipTransfer(
+    workspace: deviceWorkspace,
     storage: const DeviceStorageAdapter(),
     modules: deviceModuleRegistry,
     archiveNamePrefix: deviceArchiveNamePrefix,

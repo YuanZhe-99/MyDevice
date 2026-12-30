@@ -1,5 +1,7 @@
 # lib/shared/services/backup_service.dart
 
+启用 WebDAV v2 后，备份引擎读取一致的 SQLite 快照或增量修订历史，并在恢复前保护现状。
+
 **共享引擎的门面。** 捆绑创建、内容寻址 blob 存储、引用计数 GC、保留和 v1/v2 恢复移到 `myapps_data` 包（`lib/src/backup/backup_engine.dart`）。本文件保留每个公共名称和签名，因此 `test/backup_service_test.dart` 不加修改运行。
 
 默认保留 v2 备份包和按内容寻址的图片，兼容 v1 内联图片。启用增量备份后，新恢复点使用 `backups/timeline-v3/`，未变化的数据复用上一恢复点。详情见[备份与恢复](../../../backup-restore.md)。

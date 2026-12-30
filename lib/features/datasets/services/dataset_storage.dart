@@ -16,7 +16,9 @@ class DataSetStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _serialised(Future<void> Function() operation) async {
     final file = await _getFile();
-    return DeviceStorage.serializeWrite(file.path, operation);
+    return deviceWorkspace.transaction(
+      () => DeviceStorage.serializeWrite(file.path, operation),
+    );
   }
 
   /// Purpose: Provide the internal get file helper for this file.
@@ -36,8 +38,8 @@ class DataSetStorage {
   /// Notes: None.
   static Future<DataSetData> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return const DataSetData();
-    var raw = await file.readAsString();
+    var raw = await deviceWorkspace.read(file);
+    if (raw == null) return const DataSetData();
     if (raw.trim().isEmpty) return const DataSetData();
     final json = jsonDecode(raw) as Map<String, dynamic>;
     return DataSetData.fromJson(json);

@@ -41,9 +41,9 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 
 | Tier | 数量 |
 |---|---|
-| Tier A（完整条目） | 962 |
+| Tier A（完整条目） | 963 |
 | Tier B（仅索引行） | 888 |
-| **总计** | **1850** |
+| **总计** | **1851** |
 
 ## 根（`lib/`）
 
@@ -58,7 +58,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/flavor.dart` | [app/flavor.md](app/flavor.md) | 4 | 1 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 0 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 21 | 19 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 22 | 20 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
 ## features/ai/
@@ -208,7 +208,7 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | 区域 | 文件 | 声明 | Tier A | Tier B |
 |---|---|---|---|---|
 | 根（`lib/`） | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 35 | 26 | 9 |
+| `app/` | 5 | 36 | 27 | 9 |
 | `features/ai/` | 11 | 74 | 20 | 54 |
 | `features/datasets/` | 9 | 131 | 56 | 75 |
 | `features/devices/` | 20 | 540 | 306 | 234 |
@@ -217,5 +217,5 @@ WebDAVConfigPage.build 将通用设置控件委托给 myapps_data。声明数量
 | `features/services/` | 17 | 571 | 249 | 322 |
 | `features/settings/` | 4 | 45 | 21 | 24 |
 | `shared/` | 26 | 289 | 193 | 96 |
-| **总计** | **109** | **1850** | **962** | **888** |
-当前逐文件表合计：109 个文件、1850 个声明（Tier A 962，Tier B 888）。
+| **总计** | **109** | **1851** | **963** | **888** |
+当前逐文件表合计：109 个文件、1851 个声明（Tier A 963，Tier B 888）。

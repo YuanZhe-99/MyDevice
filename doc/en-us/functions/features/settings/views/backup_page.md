@@ -1,5 +1,7 @@
 # lib/features/settings/views/backup_page.dart
 
+With WebDAV v2 enabled, after restore, use the WebDAV panel to approve synchronization. Legacy force upload is hidden.
+
 `MyAppsBackupTimeline` groups recovery points by local date. The app retains the format preference and all confirmation callbacks.
 
 The format switch saves `BackupService.incremental`. The history displays legacy bundles and timeline points together.

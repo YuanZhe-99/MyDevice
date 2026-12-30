@@ -1,5 +1,7 @@
 # lib/shared/views/webdav_config_page.dart
 
+启用 WebDAV v2 后，`MyAppsReplicaPanel` 检查服务器条件、预览建库或加入、展示持久化冲突和选择项。切换后隐藏文件强制操作。
+
 MyApps-DATA 呈现连接字段、保存与测试、手动与强制同步、自动同步和断开控件。
 控制器、校验、确认、冲突解决和操作回调留在应用。凭据和线上格式不变。
 

@@ -43,9 +43,9 @@ Area and tier totals sum the per-file index rows below. Grouped entries and sour
 
 | Tier | Count |
 |---|---|
-| Tier A (full entry) | 962 |
+| Tier A (full entry) | 963 |
 | Tier B (index row only) | 888 |
-| **Total** | **1850** |
+| **Total** | **1851** |
 
 ## Root (`lib/`)
 
@@ -63,7 +63,7 @@ Area and tier totals sum the per-file index rows below. Grouped entries and sour
 | `lib/app/app.dart` | [app/app.md](app/app.md) | 2 | 0 |
 | `lib/app/flavor.dart` | [app/flavor.md](app/flavor.md) | 4 | 1 |
 | `lib/app/router.dart` | [app/router.md](app/router.md) | 1 | 0 |
-| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 21 | 19 |
+| `lib/app/data_modules.dart` | [app/data_modules.md](app/data_modules.md) | 22 | 20 |
 | `lib/app/theme.dart` | [app/theme.md](app/theme.md) | 7 | 6 |
 
 ## features/ai/
@@ -225,7 +225,7 @@ the 1719/1862 hand-documented declarations above).
 | Area | Files | Declarations | Tier A | Tier B |
 |---|---|---|---|---|
 | Root (`lib/`) | 1 | 1 | 1 | 0 |
-| `app/` | 5 | 35 | 26 | 9 |
+| `app/` | 5 | 36 | 27 | 9 |
 | `features/ai/` | 11 | 74 | 20 | 54 |
 | `features/datasets/` | 9 | 131 | 56 | 75 |
 | `features/devices/` | 20 | 540 | 306 | 234 |
@@ -234,5 +234,5 @@ the 1719/1862 hand-documented declarations above).
 | `features/services/` | 17 | 571 | 249 | 322 |
 | `features/settings/` | 4 | 45 | 21 | 24 |
 | `shared/` | 26 | 289 | 193 | 96 |
-| **Total** | **109** | **1850** | **962** | **888** |
-Current per-file table sum: 109 files, 1850 declarations (962 Tier A, 888 Tier B).
+| **Total** | **109** | **1851** | **963** | **888** |
+Current per-file table sum: 109 files, 1851 declarations (963 Tier A, 888 Tier B).

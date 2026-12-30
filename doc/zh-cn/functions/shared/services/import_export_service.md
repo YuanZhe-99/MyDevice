@@ -1,5 +1,7 @@
 # lib/shared/services/import_export_service.dart
 
+启用 WebDAV v2 后，ZIP 导出同时读取注册数据和图片，导入校验所选内容后一次提交。
+
 ## 多项硬件规格（1.9.0）
 
 `buildMarkdown` 输出全部 GPU/屏幕、类型/角色、刷新率和备注。ZIP 继续携带已注册

@@ -1,5 +1,7 @@
 # lib/shared/services/auto_sync_service.dart
 
+启用 WebDAV v2 后，调度器订阅已提交修订。启动、恢复和定时任务共用当前协议，并遵守恢复后的暂停状态。
+
 **共享调度器的门面。** 生命周期观察者、30 秒保存防抖、15 分钟周期计时器、在途守卫和状态记账移到 `myapps_data` 包（`lib/src/sync/auto_sync_scheduler.dart`）。本应用的额外部分作为钩子留在这里。
 
 ## 本应用提供的钩子 <a id="hooks-this-app-supplies"></a>

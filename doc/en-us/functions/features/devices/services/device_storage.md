@@ -1,5 +1,7 @@
 # lib/features/devices/services/device_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 `DeviceStorage` persists the device list (`device_data.json`) and also doubles as the app's
 canonical storage-location/config service: `getAppDir()` is called by `DataSetStorage` and
 `NetworkStorage` (`../../../network/services/network_storage.dart`,
@@ -27,7 +29,7 @@ serializes, and [Devices](../../../../features/devices.md) for the cascade-delet
 | `_configLoaded` | static field (private) | B | Whether `_loadCustomPath` already ran in this process. |
 | `_queues` | static field (private) | B | One `AtomicWriteQueue` per data-file path, created on first use. |
 | [`serializeWrite`](#serializewrite) | static method | A | Run a read-modify-write after every earlier write to the same file path (shared by the four data storages). |
-| [`atomicWrite`](#atomicwrite) | static method | A | Replace a file atomically, retrying brief lock races (shared by every storage). |
+| [`atomicWrite`](#atomicwrite) | static method | A | Route registered v2 records to the active transaction. Other writes use atomic replacement on their existing per-path queues. |
 | [`_serialised`](#_serialised) | static method (private) | A | Serialise an operation behind earlier writes of `device_data.json`. |
 | [`_write`](#_write) | static method (private) | A | Write `device_data.json` atomically and notify auto-sync (the unqueued primitive). |
 | [`_getDefaultAppDir`](#_getdefaultappdir) | static method (private) | A | Resolve (and create) the default `~/Documents/MyDevice` directory. |
@@ -109,6 +111,9 @@ path provider.
   call its private `_write`, never the public `save`, or it would wait for itself (deadlock).
 
 ### `static Future<void> atomicWrite(File file, String content)` <a id="atomicwrite"></a>
+
+The registry and file's parent identify the active store. During the switch a late legacy save fails so it can be retried on the new store. Local settings and rate caches stay file-based. The retry policy below applies to the file branch.
+
 - **Kind:** static method. **Since:** 1.6.2.
 - **Purpose:** Atomically replace `file` with `content`, retrying brief lock races.
 - **Inputs:** `file`, `content`. **Returns:** `Future<void>`; throws the last `FileSystemException`.

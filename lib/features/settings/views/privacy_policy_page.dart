@@ -71,7 +71,7 @@ MyDevice!!!!! does not collect, upload, or share any personal information. The a
 
 Data Storage
 
-All data you enter in the app — device information, specs, cover images, and settings — is stored locally on your device. You may change this to a custom path at any time (Desktop Version Only).
+All data you enter in the app — device information, specs, cover images, and settings — is stored locally on your device. Choose a custom local folder before switching to WebDAV v2 (Desktop Version Only).
 
 Network Access
 
@@ -84,7 +84,7 @@ MyDevice!!!!! accesses the internet only in the following situations:
 
 • Exchange rates: If automatic exchange-rate updates are enabled or you refresh rates manually, the app requests rates from open.er-api.com. Only the base currency code is sent.
 
-• WebDAV sync: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server.
+• WebDAV sync: If you enable WebDAV cloud sync, the app sends your data to a WebDAV server that you configure yourself. The app does not send data to any other server. Optional WebDAV v2 checks the selected folder with temporary files. After confirmation, SQLite keeps the current records and history on this device. The server receives record changes and referenced images under v2/. These objects are readable by the server. Use HTTPS. Older local and remote data are retained.
 
 No other network communication takes place.
 
@@ -138,7 +138,7 @@ MyDevice!!!!! 不收集、上传或共享任何个人信息。应用不包含任
 
 数据存储
 
-您在应用中输入的所有数据——设备信息、规格参数、封面图片和设置——均存储在您的设备本地。您可以随时更改存储路径（仅桌面版）。
+您在应用中输入的所有数据——设备信息、规格参数、封面图片和设置——均存储在您的设备本地。请在启用 WebDAV v2 前选择自定义本机存储路径（仅桌面版）。
 
 网络访问
 
@@ -151,7 +151,7 @@ MyDevice!!!!! 仅在以下情况下访问互联网：
 
 • 汇率：如果您启用了自动汇率更新，或手动刷新汇率，应用会向 open.er-api.com 请求汇率。请求中只包含默认币种代码。
 
-• WebDAV 同步：如果您启用了 WebDAV 云同步，应用会将您的数据发送到您自行配置的 WebDAV 服务器。应用不会向其他任何服务器发送数据。
+• WebDAV 同步：如果您启用了 WebDAV 云同步，应用会将您的数据发送到您自行配置的 WebDAV 服务器。应用不会向其他任何服务器发送数据。 可选的 WebDAV v2 使用临时文件检查指定目录。确认后，SQLite 在本机保存当前记录和历史。变更记录和引用的图片会同步至服务器的 v2/ 子目录。服务器可以读取这些内容，建议使用 HTTPS。旧版本机和云端数据会保留。
 
 除此之外不进行任何网络通信。
 
@@ -205,7 +205,7 @@ MyDevice!!!!! 不收集、上傳或分享任何個人資訊。應用程式不包
 
 資料儲存
 
-您在應用程式中輸入的所有資料——裝置資訊、規格參數、封面圖片和設定——均儲存在您的裝置本機。您可以隨時更改儲存路徑（僅桌面版）。
+您在應用程式中輸入的所有資料——裝置資訊、規格參數、封面圖片和設定——均儲存在您的裝置本機。請在啟用 WebDAV v2 前選擇自訂本機儲存路徑（僅桌面版）。
 
 網路存取
 
@@ -218,7 +218,7 @@ MyDevice!!!!! 僅在以下情況下存取網際網路：
 
 • 匯率：如果您啟用了自動匯率更新，或手動刷新匯率，應用程式會向 open.er-api.com 請求匯率。請求中只包含預設幣種代碼。
 
-• WebDAV 同步：如果您啟用了 WebDAV 雲端同步，應用程式會將您的資料傳送到您自行設定的 WebDAV 伺服器。應用程式不會向其他任何伺服器傳送資料。
+• WebDAV 同步：如果您啟用了 WebDAV 雲端同步，應用程式會將您的資料傳送到您自行設定的 WebDAV 伺服器。應用程式不會向其他任何伺服器傳送資料。 選用的 WebDAV v2 使用暫存檔案檢查指定目錄。確認後，SQLite 在本機儲存目前記錄和歷史。變更記錄與引用圖片會同步至伺服器的 v2/ 子目錄。伺服器可以讀取這些內容，建議使用 HTTPS。舊版本機與雲端資料會保留。
 
 除此之外不進行任何網路通訊。
 
@@ -272,7 +272,7 @@ MyDevice!!!!! は個人情報の収集、アップロード、共有を一切行
 
 データ保存
 
-アプリに入力されたすべてのデータ（デバイス情報、スペック、カバー画像、設定）は、お客様のデバイスにローカルで保存されます。保存先はいつでも変更できます（デスクトップ版のみ）。
+アプリに入力されたすべてのデータ（デバイス情報、スペック、カバー画像、設定）は、お客様のデバイスにローカルで保存されます。WebDAV v2 を有効にする前にローカル保存先を選択してください（デスクトップ版のみ）。
 
 ネットワークアクセス
 
@@ -285,7 +285,7 @@ MyDevice!!!!! は以下の場合にのみインターネットにアクセスし
 
 • 為替レート：自動為替レート更新を有効にした場合、または手動でレートを更新した場合、アプリは open.er-api.com にレートをリクエストします。送信されるのは基準通貨コードのみです。
 
-• WebDAV同期：WebDAVクラウド同期を有効にした場合、アプリはお客様が設定したWebDAVサーバーにデータを送信します。それ以外のサーバーにデータを送信することはありません。
+• WebDAV同期：WebDAVクラウド同期を有効にした場合、アプリはお客様が設定したWebDAVサーバーにデータを送信します。それ以外のサーバーにデータを送信することはありません。 任意の WebDAV v2 は一時ファイルで指定先を確認します。確定後、SQLite が現在の記録と履歴を端末に保存します。変更した記録と参照画像をサーバーの v2/ に同期します。サーバー側で内容を読み取れるため、HTTPS を推奨します。端末とサーバーの旧データは残ります。
 
 上記以外のネットワーク通信は行われません。
 

@@ -1,5 +1,7 @@
 # 架构
 
+用户确认启用 [WebDAV v2](sync.md) 后，`deviceWorkspace` 统一承接注册模块读写、图片、备份及传输。应用仍使用原模型解码与校验，按记录保存修订和待发状态。下文的原文件存储规则适用于尚未切换的安装。
+
 共享 AI 运行时所有权及检出说明：[shared-ai.md](shared-ai.md)。
 
 P3 公共资料实现与适配见 [shared-ui.md](shared-ui.md)，格式和模块顺序保持不变。
@@ -8,11 +10,6 @@ P2 使用公共导航和实际内容约束，见 [shared-ui.md](shared-ui.md)。
 
 公共主题和布局基础现在由 MyApps-UI 提供；职责划分、接入方式和升级顺序见
 [shared-ui.md](shared-ui.md)。
-
-## 硬件与网络扩展（1.9.0）
-
-GPU/屏幕规格使用稳定 ID 的有序值列表，第一项投影至旧字段。配置和 CSV 元数据
-保存在已有网络模块内。
 
 本页覆盖 MyDevice!!!!! 的应用壳、导航、状态管理、主题、本地化和整体仓库布局。数据级细节见 [数据格式](data-formats.md)；同步引擎见 [WebDAV 同步](sync.md)。
 
@@ -84,7 +81,7 @@ lib/
       services/preset_service.dart
       views/     (… device_image_editor_page)
       widgets/   (device_avatar, device_category_icon, template_image_picker)
-    profile/                  # 同步的名称和头像（1.7.0）
+    profile/                  # synced display name and avatar (1.7.0)
       models/profile_data.dart
       services/profile_merge.dart
       services/profile_store.dart
@@ -98,8 +95,8 @@ lib/
     datasets/
       models/dataset.dart
       services/dataset_storage.dart
-      services/dataset_placement.dart   (副本、列表分组；1.8.0)
-      services/dataset_topology.dart    (资料集拓扑布局；1.8.0)
+      services/dataset_placement.dart   (copies, list grouping; 1.8.0)
+      services/dataset_topology.dart    (data set topology layout; 1.8.0)
       views/     (… dataset_topology_page)
     services/
       models/service.dart
@@ -124,11 +121,11 @@ lib/
     utils/device_image_processing.dart (image editor + thumbnail tooling pipeline)
     views/device_map_page.dart
     views/webdav_config_page.dart
-    widgets/   (… topology_canvas_viewer：共享的平移/缩放/点按画布)
+    widgets/   (… topology_canvas_viewer: the shared pan/zoom/tap canvas)
   l10n/
 packages/
-  myapps_data/           (共享同步/备份引擎，git 子模块)
-  myapps_ai_platform/    (iOS/macOS 的 Foundation Models 桥接，v1.6.0)
+  myapps_data/           (shared sync/backup engines, git submodule)
+  myapps_ai_platform/    (Foundation Models bridge for iOS/macOS, v1.6.0)
 ```
 
 （改编自 `AGENTS.md`；`lib/shared/widgets/map_picker_page.dart` 和 `lib/features/devices/widgets/device_avatar.dart` 也住在那些目录下——见 [地图](features/map.md) 和 [设备](features/devices.md)。）
@@ -146,6 +143,11 @@ WebDAV 同步引擎、备份引擎、ZIP 传输引擎和自动同步调度器**�
 `.gitmodules` 用相对 URL `../MyApps-DATA.git`，因此它对照克隆跟踪的任何远程解析——Gitea 克隆从 Gitea 拉取、GitHub 克隆从 GitHub 拉取，且绝不提交主机名。全新克隆需要 `git clone --recurse-submodules` 或 `git submodule update --init`。
 
 ## 核心架构规则 <a id="core-architecture-rules"></a>
+
+### 硬件与网络扩展（1.9.0）
+
+GPU/屏幕规格使用稳定 ID 的有序值列表，第一项投影至旧字段。配置和 CSV 元数据
+保存在已有网络模块内。
 
 - 导航用带上面列出的五个标签 `ShellRoute` 的 `go_router`。
 - 视觉系统是原生 Material 3（`ColorScheme.fromSeed`，Android 动态取色），并带用户可选的界面风格：Material 3 或 Expressive（默认；含紧凑悬浮导航栏），在本地以 `uiStyle` 存于 `storage_config.json`；导航栏位置（默认全部底部，宽窗口用侧边导航栏，或全部侧边；导航栏在左或在右）存为 `navPlacement` 和 `navRailRight`。硬编码颜色仅限于财务图表的分类色板和与主题无关的遮罩。

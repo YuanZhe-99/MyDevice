@@ -1,5 +1,7 @@
 # lib/shared/services/image_service.dart
 
+启用 WebDAV v2 后，新图片先进入活动图片目录，引用该图片的模块提交时一并登记。远端图片由校验过的对象重建。
+
 `ImageService` 处理设备/服务图像的图像文件挑选、为图片编辑器解码、存储、URL 下载和删除，把它们以 UUID 命名文件存到应用目录内 `images/` 下（见 [数据格式](../../../data-formats.md)）。解码辅助把来自 [device_image_processing.md](../utils/device_image_processing.md) 的 `DeviceImageEditRequest` 交给图片编辑器（[device_image_editor_page.md](../../features/devices/views/device_image_editor_page.md)）。
 
 ## 声明

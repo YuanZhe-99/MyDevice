@@ -22,6 +22,7 @@
 | [`deviceModuleRegistry`](#registry) | 字段 | A | 应用的有序 `ModuleRegistry`。 |
 | `deviceReplicaLayout` | 常量 | A | 声明稳定 ID 和网络、设备分配关系的复合键。 |
 | `deviceReplicaMigration` | 字段 | A | 为独立的 SQLite 候选库校验并转换五个模块。 |
+| `deviceWorkspace` | 字段 | A | 绑定注册表、存储适配器和新版同步工作区。 |
 
 ## 文档
 

@@ -1,5 +1,7 @@
 # lib/features/network/services/network_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 `NetworkStorage` persists the `network_data.json` file (both `Network` definitions and
 `NetworkDevice` assignments) alongside the app's other feature storages. It resolves its file
 location through `DeviceStorage.getAppDir()` (`../../../devices/services/device_storage.md`), the

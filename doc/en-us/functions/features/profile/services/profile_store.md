@@ -1,5 +1,7 @@
 # lib/features/profile/services/profile_store.dart
 
+With WebDAV v2 enabled, profile reads use a derived view and writes commit through the workspace. Avatar files follow the active image directory.
+
 P3: shared declarations described below live in `myapps_profile`; this app
 file is a re-export or adapter preserving its public import and constructor shape.
 See [../../../../shared-ui.md](../../../../shared-ui.md).

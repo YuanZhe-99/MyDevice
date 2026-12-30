@@ -42,7 +42,8 @@ class SyncResult extends shared.AutoSyncResult {
     super.errorCategory,
     super.retryAfter,
     super.hasUncertainWrites,
-  }) : super(hasConflicts: pending != null);
+    bool recordConflicts = false,
+  }) : super(hasConflicts: pending != null || recordConflicts);
 }
 
 /// Holds pending merge results that contain per-record conflicts.
@@ -96,6 +97,7 @@ class WebDAVService {
   /// local-data-changed flag, and the progress notifier identity that the old
   /// static implementation held in class fields.
   static final shared.WebDavSyncEngine _engine = shared.WebDavSyncEngine(
+    workspace: deviceWorkspace,
     storage: const DeviceStorageAdapter(),
     modules: deviceModuleRegistry,
     defaultRemotePath: deviceDefaultRemotePath,
@@ -109,14 +111,20 @@ class WebDAVService {
   /// Returns: `bool` — whether sync wrote local data or downloaded images.
   /// Side effects: Resets the flag.
   /// Notes: Open pages call this to decide whether to reload from disk.
-  static bool consumeLocalDataChanged() => _engine.consumeLocalDataChanged();
+  static bool consumeLocalDataChanged() {
+    final replicaChanged = deviceWorkspace.consumeChanged();
+    return _engine.consumeLocalDataChanged() || replicaChanged;
+  }
 
   /// Purpose: Load the saved WebDAV configuration.
   /// Inputs: None.
   /// Returns: `Future<WebDAVConfig?>` — null when absent or unreadable.
   /// Side effects: Reads `webdav_config.json`.
   /// Notes: A missing `remotePath` still defaults to `/MyDevice`.
-  static Future<shared.WebDAVConfig?> loadConfig() => _engine.loadConfig();
+  static Future<shared.WebDAVConfig?> loadConfig() async {
+    await deviceWorkspace.enabled();
+    return _engine.loadConfig();
+  }
 
   /// Purpose: Save the WebDAV configuration.
   /// Inputs: `config`.
@@ -154,6 +162,21 @@ class WebDAVService {
       return const SyncResult(
         success: false,
         error: 'WebDAV privacy acknowledgement required',
+      );
+    }
+    if (await deviceWorkspace.enabled()) {
+      final result = await deviceWorkspace.synchronize(
+        config,
+        authorized: WebDavPrivacy.allowed,
+      );
+      return SyncResult(
+        success: result.success,
+        recordConflicts: result.hasConflicts,
+        error: result.error,
+        errorCategory: result.errorCategory,
+        retryAfter: result.retryAfter,
+        hasUncertainWrites: result.hasUncertainWrites,
+        warnings: result.warnings,
       );
     }
     return _toSyncResult(await _engine.sync(config, autoResolve: autoResolve));

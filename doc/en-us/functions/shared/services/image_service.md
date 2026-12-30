@@ -1,5 +1,7 @@
 # lib/shared/services/image_service.dart
 
+With WebDAV v2 enabled, the active image view holds new images until the referencing module commits. Remote files are recreated from verified blobs.
+
 `ImageService` handles image file picking, decoding for the image editor, storing, URL download,
 and deletion for device/service images, storing them as UUID-named files under `images/` inside
 the app directory (see [../../../data-formats.md](../../../data-formats.md)). The decode helpers

@@ -1,5 +1,7 @@
 # lib/features/services/services/service_storage.dart
 
+With WebDAV v2 enabled, registered module reads and saves use SQLite. Related changes share a revision, and only changed records enter the pending set. The original file path identifies the module.
+
 `ServiceStorage` persists the manual service inventory (`service_data.json`): the
 `ServiceNode` list and the `ServiceRoute` list described in
 [`../models/service.md`](../models/service.md). It piggybacks on

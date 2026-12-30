@@ -1,5 +1,7 @@
 # lib/features/devices/services/device_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `DeviceStorage` 持久化设备列表（`device_data.json`），并兼作应用规范存储位置/配置服务：`getAppDir()` 被 `DataSetStorage` 和 `NetworkStorage`（`../../../network/services/network_storage.dart`、`../../../datasets/services/dataset_storage.dart`）调用，解析那些模块自己数据文件所在的*相同*应用目录，`readConfig`/`writeConfig` 支撑一个小的通用键/值存储（`themeMode`、`locale`、`defaultCurrency`、`autoUpdateExchangeRates`、列表列数、端侧 AI 开关等），`AppSettings`（`../../../../shared/providers/app_settings.md`）和 [`exchange_rate_service.md`](exchange_rate_service.md) 也经它读写。该存储就是平台默认文件夹中唯一的 `storage_config.json`，它还保存自定义存储路径，因此移动数据从不触及偏好；其规则见 [数据格式](../../../../data-formats.md#storage_configjson)。本文件序列化的 `DeviceData`/`Device` JSON 形态见 [数据格式](../../../../data-formats.md)，`deleteDevice`/`addOrUpdate` 实现的级联删除规则见 [设备](../../../../features/devices.md)。
 
 ## 声明
@@ -13,7 +15,7 @@
 | `_configLoaded` | 静态字段（私有） | B | 本进程中 `_loadCustomPath` 是否已运行。 |
 | `_queues` | 静态字段（私有） | B | 每个数据文件路径一个 `AtomicWriteQueue`，首次使用时创建。 |
 | [`serializeWrite`](#serializewrite) | 静态方法 | A | 在同一文件路径更早的所有写入之后运行读-改-写（四个数据存储共用）。 |
-| [`atomicWrite`](#atomicwrite) | 静态方法 | A | 原子地替换文件，并重试短暂的锁竞争（所有存储共用）。 |
+| [`atomicWrite`](#atomicwrite) | 静态方法 | A | 将新版注册记录写入活动事务，其他写操作通过原有的独立路径队列原子替换文件。 |
 | [`_serialised`](#_serialised) | 静态方法（私有） | A | 让操作排在 `device_data.json` 更早的写入之后。 |
 | [`_write`](#_write) | 静态方法（私有） | A | 原子地写 `device_data.json` 并通知自动同步（不入队的原语）。 |
 | [`_getDefaultAppDir`](#_getdefaultappdir) | 静态方法（私有） | A | 解析（并创建）默认 `~/Documents/MyDevice` 目录。 |
@@ -78,6 +80,9 @@
 - **备注：** 队列按路径而非全局设键，互不相干的文件从不互相等待，遗留在写入中途的队列也不会卡住另一个存储文件夹。已在操作中的代码必须调用其私有 `_write`，绝不能调用公开的 `save`，否则会等待自己（死锁）。
 
 ### `static Future<void> atomicWrite(File file, String content)` <a id="atomicwrite"></a>
+
+通过注册表和文件所在目录识别活动存储。切换期间到达的旧版保存会失败，以便在新库中重试。设备设置和汇率缓存继续使用文件。下方重试策略适用于文件写入。
+
 - **种类：** 静态方法。**起始版本：** 1.6.2。
 - **用途：** 用 `content` 原子地替换 `file`，并重试短暂的锁竞争。
 - **输入：** `file`、`content`。**返回：** `Future<void>`；抛出最后一次的 `FileSystemException`。

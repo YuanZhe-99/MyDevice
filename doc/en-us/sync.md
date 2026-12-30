@@ -1,10 +1,20 @@
 # WebDAV Sync
 
-`DeviceStorageAdapter` persists pending generations across restarts. Manual and automatic
-results retain warnings, failure category, uncertain writes and `Retry-After`. Existing file
-sync continues at the application root. The separate record converter only operates on an
-explicitly selected candidate. The new protocol reserves `v2/` under the selected root,
-defaulting to `/MyDevice/v2/`. Opening the app does not migrate existing data.
+## Enable WebDAV v2
+
+1. Back up the device with the most complete data. Pause edits and auto-sync on older clients. Choose a local filesystem and set any custom desktop storage folder before switching.
+2. In **Settings → WebDAV Sync**, save the server, account and original folder. Choose **Set up v2 → Check server** and accept the privacy notice. The app uses temporary files in `/MyDevice/v2/` to check competing writes. A custom path gains `v2/` automatically. Do not append it yourself.
+3. If no library is registered, choose **Use this device and skip the old cloud data** or **Preview data from the old cloud folder**. The first option never reads old modules, images or locks. The second imports read-only and stops if an old client is syncing or the source changes during reading. Check the modules and differences, then **Confirm and switch to v2**.
+4. On other devices, check the same account and folder. An existing library can only be joined. Cloud values are selected by default. Select local changes to carry over individually. The original local files remain available. Repeat the check if another device registers first or the server changes during review.
+5. Check the cloud revision and pending count. Use **Sync now** or enable **Auto-sync**. Auto-sync starts off after the switch. Older clients cannot see v2 edits. Finish switching all devices before resuming edits.
+
+## Synchronization and recovery
+
+`deviceWorkspace` stores registered modules in `.replica-v2/active/replica.sqlite`. Each commit updates records, history and pending state together. Scheduled and manual sync check `CURRENT.json` and transfer missing packs and images. After a lost response the next session checks the publication receipt. **Review differences** lets you choose each conflicting value. Unresolved conflicts block publication. Packs are limited to 64 MiB both compressed and expanded. Budget space for local history and remote objects.
+
+Keep the same account and folder. Password rotation is supported. Disconnect leaves the local database in place and reconnecting requires the same destination. The file mover cannot relocate a live database. After restoring a backup, verify the records, choose **Allow sync after restore** on the WebDAV page, then sync when ready. Legacy force upload and download are disabled on v2. If verification fails, retain the current data and `ROOT.json`. Keep the active database off network shares and cloud-synced folders.
+
+## Legacy file protocol
 
 P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing formats and module order are retained.
 

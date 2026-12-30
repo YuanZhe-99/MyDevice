@@ -16,7 +16,9 @@ class ServiceStorage {
   /// Notes: Internal helper used within this file only.
   static Future<void> _serialised(Future<void> Function() operation) async {
     final file = await _getFile();
-    return DeviceStorage.serializeWrite(file.path, operation);
+    return deviceWorkspace.transaction(
+      () => DeviceStorage.serializeWrite(file.path, operation),
+    );
   }
 
   /// Purpose: Provide the internal get file helper for this file.
@@ -36,8 +38,8 @@ class ServiceStorage {
   /// Notes: None.
   static Future<ServiceData> load() async {
     final file = await _getFile();
-    if (!await file.exists()) return const ServiceData();
-    final raw = await file.readAsString();
+    final raw = await deviceWorkspace.read(file);
+    if (raw == null) return const ServiceData();
     if (raw.trim().isEmpty) return const ServiceData();
     final json = jsonDecode(raw) as Map<String, dynamic>;
     return ServiceData.fromJson(json);

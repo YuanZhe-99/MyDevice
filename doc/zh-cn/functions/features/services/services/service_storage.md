@@ -1,5 +1,7 @@
 # lib/features/services/services/service_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `ServiceStorage` 持久化手动服务清单（`service_data.json`）：[`../models/service.md`](../models/service.md) 描述的 `ServiceNode` 列表和 `ServiceRoute` 列表。它搭 [`../../devices/services/device_storage.md`](../../devices/services/device_storage.md) 的 `getAppDir()` 顺风车获取实际存储目录（因此总是住在 `device_data.json`/`network_data.json`/`dataset_data.json` 旁，存储位置变化时随它们移动），这里每个修改方法都经 `save` 通知 [`../../../shared/services/auto_sync_service.md`](../../../shared/services/auto_sync_service.md)。本文件方法尊重的仅手动清单约束（无发现、无扫描——每次写入都是直接、用户发起清单编辑）见 [服务与拓扑](../../../../features/services-topology.md)，本文件读写的精确 `ServiceData` JSON 形态见 [数据格式 — ServiceNode / ServiceEndpoint / ServiceRoute / ServiceRouteHop](../../../../data-formats.md#servicenode--serviceendpoint--serviceroute--serviceroutehop-libfeaturesservicesmodelsservicedart)。
 
 ## 声明

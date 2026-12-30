@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myapps_data/myapps_data.dart'
     show MyAppsBackupSettings, MyAppsBackupTimeline;
 
-import '../../../app/data_modules.dart' show profileModuleId;
+import '../../../app/data_modules.dart' show deviceWorkspace, profileModuleId;
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/services/auto_sync_service.dart';
 import '../../../shared/utils/adaptive_layout.dart';
@@ -203,7 +203,9 @@ class _BackupPageState extends State<BackupPage> {
     }
 
     if (!mounted) return;
-    await _handlePostRestoreSync(webDavConfigured ? config : null);
+    await _handlePostRestoreSync(
+      webDavConfigured && deviceWorkspace.state.value == null ? config : null,
+    );
     if (mounted) await _load();
   }
 

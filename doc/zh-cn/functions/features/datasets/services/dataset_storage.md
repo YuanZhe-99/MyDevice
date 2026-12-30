@@ -1,5 +1,7 @@
 # lib/features/datasets/services/dataset_storage.dart
 
+启用 WebDAV v2 后，注册模块通过 SQLite 读写，关联修改共用修订号，只有实际变化的记录进入待发集合。原文件路径用于标识模块。
+
 `DataSetStorage` 持久化 `dataset_data.json` 文件并拥有数据集需要的唯一横切逻辑：设备的 `storage` 列表被重排或移除条目、或其 RAID 阵列变化时，保持每个数据集位置 `storageIndices`（及其 `arrayIds`）有效。`remapDeviceStorageLinks` 的概念级走查（已对照此精确源码确认）见 [数据集 — remapDeviceStorageLinks()](../../../../features/datasets.md#remapdevicestoragelinks)，持久化 JSON 形态见 [数据格式 — DataSet / DataSetStorageLink](../../../../data-formats.md#dataset--datasetstoragelink-libfeaturesdatasetsmodelsdatasetdart)。像 `NetworkStorage` 一样，它经 `DeviceStorage.getAppDir()`（`../../../devices/services/device_storage.md`）解析文件位置，并在每次写入后通知 [`AutoSyncService`](../../../shared/services/auto_sync_service.md)。
 
 ## 声明

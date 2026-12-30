@@ -429,4 +429,12 @@ final ModuleRegistry deviceModuleRegistry = ModuleRegistry([
 final deviceReplicaMigration = ReplicaMigration(
   deviceModuleRegistry,
   deviceReplicaLayout,
+  concurrentMerges: const {'networks', profileModuleId},
+);
+
+/// The app's single local authority for v2 activation, module writes and sync.
+final deviceWorkspace = ReplicaWorkspace(
+  'mydevice',
+  deviceReplicaMigration,
+  const DeviceStorageAdapter(),
 );

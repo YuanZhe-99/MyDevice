@@ -1,5 +1,7 @@
 # lib/shared/views/webdav_config_page.dart
 
+`build` supplies `ReplicaSetupLabels` for verification, publication, local installation and recovery at the failed step.
+
 With WebDAV v2 enabled, `MyAppsReplicaPanel` checks server conditions, previews initialization or joining and presents persistent conflict decisions. File force actions disappear after activation.
 
 `build` passes localized `ReplicaErrorLabels` for the setup step, including temporary locks, invalid paths, quota, connection and server failures. Only the method and status appear alongside the recovery advice.

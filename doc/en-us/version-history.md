@@ -1,5 +1,9 @@
 # Version history
 
+## 1.11.6 — WebDAV setup recovery and backup guidance (2026-12-30)
+
+[WebDAV v2 setup](sync.md) identifies outstanding file sync work, keeps the review available while another operation runs and lets you refresh changed data before confirming. After an interrupted publication, check for an existing library in the original folder. The backup page explains how to save a full copy if incremental backup fails.
+
 ## 1.11.5 — Nextcloud WebDAV v2 fix (2026-12-30)
 
 [Check server](sync.md) handles temporary Nextcloud locks and missing parent folders in custom paths. Setup and sync allow time for Nextcloud to issue a new ETag before replacing a file. Failures show the step, HTTP status when available and what to check. Retry with the original folder. Existing libraries and local files stay in place.

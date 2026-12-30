@@ -577,6 +577,23 @@ class _WebDAVConfigPageState extends State<WebDAVConfigPage> {
                         service.notifyLocalDataChangedNow();
                         if (mounted) await _loadConfig();
                       },
+                      setupLabels: (
+                        verify: l10n.replicaVerify,
+                        publish: l10n.replicaPublish,
+                        install: l10n.replicaInstall,
+                        refresh: l10n.replicaRefresh,
+                        recheck: l10n.replicaRecheck,
+                        busy: l10n.replicaBusy,
+                        legacyConflict: l10n.replicaLegacyConflict,
+                        legacyUncertain: l10n.replicaLegacyUncertain,
+                        localChanged: l10n.replicaLocalChanged,
+                        remoteChanged: l10n.replicaRemoteChanged,
+                        legacyBusy: l10n.replicaLegacyBusy,
+                        legacyEmpty: l10n.replicaLegacyEmpty,
+                        reconcile: l10n.replicaReconcile,
+                        localReview: l10n.replicaLocalReview,
+                        source: l10n.replicaSource,
+                      ),
                       errorLabels: (
                         address: l10n.replicaAddress,
                         locked: l10n.replicaLocked,

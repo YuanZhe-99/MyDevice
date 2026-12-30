@@ -4,6 +4,8 @@ P3 shared profile ownership and adapters: [shared-ui.md](shared-ui.md). Existing
 
 ## Hardware and network additions (1.9.0)
 
+If an incremental backup fails, turn off **Incremental backup** and choose **Create backup** to save a full copy. Check your data and referenced images before enabling incremental backups again.
+
 Lists and membership configuration/CSV metadata travel in existing JSON modules
 through backup/restore and ZIP. Markdown includes every GPU/display, type/role,
 refresh rate and notes. Raw EasyTier configuration remains in JSON only.

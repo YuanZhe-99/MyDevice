@@ -1,5 +1,7 @@
 # lib/shared/views/webdav_config_page.dart
 
+`build` 传入 `ReplicaSetupLabels`，区分校验、上传与本机切换，并在相应步骤提供恢复操作。
+
 启用 WebDAV v2 后，`MyAppsReplicaPanel` 检查服务器条件、预览建库或加入、展示持久化冲突和选择项。切换后隐藏文件强制操作。
 
 `build` 通过本地化的 `ReplicaErrorLabels` 提供设置步骤中的临时锁定、路径错误、配额不足、连接和服务器故障提示。处理建议旁只显示请求方法和状态码。

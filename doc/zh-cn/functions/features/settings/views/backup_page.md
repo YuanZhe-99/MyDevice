@@ -1,5 +1,7 @@
 # lib/features/settings/views/backup_page.dart
 
+`_createBackup` 在增量备份失败时提示用户如何保留全量副本。
+
 启用 WebDAV v2 后，恢复后需到 WebDAV 面板批准同步。旧版强制上传入口隐藏。
 
 历史列表由 `MyAppsBackupTimeline` 按日期分组，格式切换和恢复操作仍由当前应用执行。

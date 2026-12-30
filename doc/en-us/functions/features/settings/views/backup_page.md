@@ -1,5 +1,7 @@
 # lib/features/settings/views/backup_page.dart
 
+`_createBackup` explains how to save a full copy when incremental capture fails.
+
 With WebDAV v2 enabled, after restore, use the WebDAV panel to approve synchronization. Legacy force upload is hidden.
 
 `MyAppsBackupTimeline` groups recovery points by local date. The app retains the format preference and all confirmation callbacks.
